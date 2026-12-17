@@ -54,7 +54,7 @@ function renderMembers(next){
   el('count').textContent='В зале · '+members.length;
   el('guests').replaceChildren();el('target').replaceChildren(new Option('Выбери зрителя',''));
   for(const g of members){
-    const li=document.createElement('li');li.append(portrait(g.avatar),' '+g.nick+' · место '+g.seat+(g.leader?' · ведущий':''));el('guests').append(li);
+    const li=document.createElement('li');li.append(portrait(g.avatar));const nick=document.createElement(g.mine?'span':'button');nick.className='guest-nick';nick.textContent=g.nick;if(!g.mine){nick.type='button';nick.title='Передать предмет';nick.onclick=()=>{el('target').value=String(g.seat);document.querySelector('.treats').open=true;};}li.append(' ',nick,' · место '+g.seat+(g.leader?' · ведущий':''));el('guests').append(li);
     if(!g.mine)el('target').add(new Option(g.nick+' · '+g.seat,String(g.seat)));
   }
   el('target').value=previous;
@@ -68,7 +68,7 @@ el('gifts').onclick=async e=>{
 };
 function addChatMessage(m){
   const row=document.createElement('section'),name=document.createElement('strong');
-  name.textContent=m.nick;const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent=m.body;row.append(portrait(m.avatar),name);const line=document.createElement('div');line.className='message-line';line.append(bubble);row.append(line);
+  name.textContent=m.nick;const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent=m.body;const gift=String(m.body).match(/^(?:🥤\s*Кола|🍿\s*Попкорн|🕶️?\s*3D-очки)\s*→\s*(.+)$/u);if(gift){const item=m.body.includes('Попкорн')?'попкорн':m.body.includes('Кола')?'колу':'3D-очки';row.classList.add('gift-action');bubble.textContent=m.nick+' передает '+gift[1]+' '+item;}else{row.append(portrait(m.avatar),name);}const line=document.createElement('div');line.className='message-line';line.append(bubble);row.append(line);
   const controls=document.createElement('div'), totals=document.createElement('span'), menu=document.createElement('details'),summary=document.createElement('summary');
   controls.className='reactions';totals.id='reactions-'+m.id;summary.textContent='☺';summary.title='Добавить реакцию';summary.ariaLabel='Добавить реакцию';menu.append(summary);
   const picker=document.createElement('div');picker.className='reaction-picker';for(const emoji of emojis)picker.append(reactionButton(m.id,emoji,menu));menu.append(picker);menu.addEventListener('toggle',()=>{if(!menu.open)return;for(const other of document.querySelectorAll('#log .reactions details[open]'))if(other!==menu)other.open=false;const r=summary.getBoundingClientRect();picker.style.left=Math.max(8,Math.min(r.right-picker.offsetWidth,innerWidth-picker.offsetWidth-8))+'px';picker.style.top=Math.max(8,r.top-picker.offsetHeight-5)+'px';});
