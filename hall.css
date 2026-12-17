@@ -26,3 +26,40 @@ aside #attendance{max-height:34%;overflow:auto;border-bottom:1px solid #987248;p
 #leave{align-self:end;font:13px Georgia,serif;color:#d4b895;background:transparent;padding:3px 0;margin:3px 0}
 #notice:not(:empty){position:fixed;z-index:5;bottom:10px;left:50%;transform:translateX(-50%);background:#261a13f2;color:#fff1d2;border-radius:10px;padding:8px 14px;max-width:90vw;pointer-events:none}
 @media(max-width:850px){body:has(main:not([hidden])){--head:66px}body:has(main:not([hidden])):before{height:66px;background:#160e0a}main:not([hidden]){height:auto;display:flex;flex-direction:column;gap:8px}main .auditorium{position:relative;background:url('./assets/hall.webp') left top / 129% 100% no-repeat;padding:10% 7% 22% 12%;margin-top:0}main .auditorium .stage{position:static;width:auto;height:auto;aspect-ratio:16/9}main .auditorium .controls{position:static;margin-top:3px;padding:4px;background:#20150ff2}main aside{position:static;height:auto;min-height:340px;padding:16px;width:100%;background:#28190f}#log{flex:auto;min-height:130px;max-height:250px}aside #attendance{max-height:160px}#guests li{font-size:16px}.treats[open]{max-height:none}}
+
+/* Keep the architectural backdrop and live interface on the same 3:2 canvas. */
+@media(min-width:851px){
+body:has(main:not([hidden])){--hall-height:66.666667vw;--head:calc(var(--hall-height)*.097);min-height:var(--hall-height);position:relative;background:#160e0a}
+body:has(main:not([hidden])):before{width:100%;height:var(--hall-height);background-size:100% 100%}
+main:not([hidden]){width:100%;height:calc(var(--hall-height) - var(--head))}
+.auditorium .stage{left:14.55%;width:57.35%;top:12.9%;height:55.5%}
+.auditorium .controls{position:relative;top:auto;left:auto;right:auto;margin:0 auto;width:72%;transform:translateY(calc(var(--hall-height)*.91));background:#21150f;border:1px solid #67442a;padding:10px 16px}
+.auditorium .controls:has(#source[hidden]):has(#resume[hidden]){padding:4px 12px}
+aside{inset:7.8% 2.15% auto 80.4%;height:59.4%;width:auto;min-width:0}
+#guests li{margin:clamp(3px,.45vw,8px) 0}
+#log section{padding:clamp(3px,.45vw,8px) 0}
+#chat{flex-shrink:0}
+#msg{font-family:Georgia,serif;font-size:clamp(13px,1.15vw,19px)}
+#invite{background:linear-gradient(180deg,#ffbb35,#ef9810);border-radius:999px;box-shadow:0 2px 8px #0005}
+}
+@media(max-width:850px){
+main .auditorium{background-size:cover}
+main aside{border:1px solid #79502e;border-radius:12px;box-shadow:inset 0 0 0 3px #21130c}
+#chat{flex-shrink:0}
+}
+
+
+/* Compact inline chat reactions */
+#log section{grid-template-columns:auto minmax(0,1fr);gap:3px 7px}
+#log strong{grid-column:2}
+#log .message-line{grid-column:2;display:flex;align-items:center;gap:5px;min-width:0}
+#log .bubble{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;flex:0 1 auto}
+#log .reactions{display:flex;align-items:center;gap:3px;flex:0 1 auto;min-width:0}
+#log .reactions>span{display:flex;flex-wrap:wrap;gap:2px}
+#log .reactions button{margin:0;padding:2px 5px;font-size:12px;line-height:1.4;border-radius:12px;white-space:nowrap}
+#log .reactions button[aria-pressed=true]{outline:none;border-color:#e4a442;background:#63401e}
+#log .reactions details{flex:none}
+#log .reactions summary{list-style:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid #87603a;border-radius:50%;color:#eac18a;font:18px/1 Georgia,serif}
+#log .reactions summary::-webkit-details-marker{display:none}
+#log .reaction-picker{position:fixed;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;background:#302016;border:1px solid #987248;border-radius:9px;box-shadow:0 5px 20px #0009}
+#log .reaction-picker button{font-size:18px;padding:4px;border:0}
