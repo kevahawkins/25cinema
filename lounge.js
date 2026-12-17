@@ -3,6 +3,7 @@ const emojis = ['💛','😂','😍','😮','😢','😱','👏','🔥','🍿','
 const ticket = sessionStorage.getItem('cinema.ticket') || crypto.randomUUID();
 sessionStorage.setItem('cinema.ticket',ticket);
 let avatar = localStorage.getItem('cinema.avatar') || faces[0];
+el('attendance').open = !matchMedia('(max-width:740px)').matches;
 let selected = 0, firstCursor = 0, members = [];
 for (const face of faces) el('face').add(new Option(face,face));
 function portrait(value){
@@ -61,7 +62,7 @@ function renderMembers(next){
   el('count').textContent='В зале · '+members.length;
   el('guests').replaceChildren();el('target').replaceChildren(new Option('Выбери зрителя',''));
   for(const g of members){
-    const li=document.createElement('li');li.append(portrait(g.avatar),' '+g.nick+' · место '+g.seat);el('guests').append(li);
+    const li=document.createElement('li');li.append(portrait(g.avatar),' '+g.nick+' · место '+g.seat+(g.leader?' · ведущий':''));el('guests').append(li);
     if(!g.mine)el('target').add(new Option(g.nick+' · '+g.seat,String(g.seat)));
   }
   el('target').value=previous;
