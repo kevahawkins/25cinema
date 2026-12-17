@@ -173,3 +173,5 @@ body:has(main:not([hidden])) .room-wing{display:none}
 /* Guest source form must remain hidden despite layout overrides. */
 #source[hidden]{display:none!important}
 .controls:has(#source[hidden]):has(#resume[hidden]){display:none!important}
+
+#guests .guest-nick{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;display:inline;cursor:pointer}#guests button.guest-nick:hover{text-decoration:underline;color:#ffbf40}#log section.gift-action{display:block}#log .gift-action .message-line{align-items:center}#log .gift-action .bubble{font-style:italic;background:transparent;color:#d9b78e;padding:4px 0;font-weight:400}
