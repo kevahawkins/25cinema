@@ -1,5 +1,5 @@
 const faces = [];
-const emojis = ['💛','😂','😍','😮','😢','😱','👏','🔥','🍿','👍'];
+const emojis = ['❤️','😂','😍','😮','😢','😱','👏','🔥','🍿','👍'];
 const ticket = sessionStorage.getItem('cinema.ticket') || crypto.randomUUID();
 sessionStorage.setItem('cinema.ticket',ticket);
 let avatar = (localStorage.getItem('cinema.avatar') || '').startsWith('data:image/jpeg;base64,') ? localStorage.getItem('cinema.avatar') : '';
