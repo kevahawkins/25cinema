@@ -147,3 +147,25 @@ body:has(main:not([hidden])) .room-wing.right{left:100%;right:auto;transform:sca
 body:has(main:not([hidden])):before{z-index:1}
 body:has(main:not([hidden])) header,body:has(main:not([hidden])) main{z-index:2;position:relative}
 }
+
+/* Native browser zoom: no JS scaling or CSS zoom. Responsive room with readable fixed-size UI. */
+body:has(main:not([hidden])){zoom:1!important;--canvas-width:min(100%,1536px);--hall-height:calc(var(--canvas-width)*2/3);width:min(100%,1536px);min-width:0;min-height:100vh;margin:0 auto}
+@media(min-width:851px){
+body:has(main:not([hidden])){--canvas-width:min(100vw,1536px);--head:calc(var(--hall-height)*.097)}
+body:has(main:not([hidden])):before{width:100%;height:var(--hall-height)}
+body:has(main:not([hidden])) header img{width:246px;max-width:35vw}
+main:not([hidden]){height:calc(var(--hall-height) - var(--head))}
+body:has(main:not([hidden])) .room-wing{height:var(--hall-height);width:var(--hall-height)}
+aside{font-size:16px}
+}
+@media(max-width:850px){
+body:has(main:not([hidden])){width:100%;--head:66px}
+body:has(main:not([hidden])):before{height:66px;background:#160e0a}
+body:has(main:not([hidden])) header img{width:180px}
+main:not([hidden]){display:flex;flex-direction:column;height:auto}
+main .auditorium{position:relative;background:url('./assets/hall.webp') left top / 129% 100% no-repeat;padding:10% 7% 22% 12%}
+main .auditorium .stage{position:static;width:auto;height:auto;aspect-ratio:16/9}
+main .auditorium .controls{position:static;transform:none;width:auto;margin:3px 0 0}
+main aside{position:static;width:100%;height:auto;min-height:340px;padding:16px;background:#28190f}
+body:has(main:not([hidden])) .room-wing{display:none}
+}
