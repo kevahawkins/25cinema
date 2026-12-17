@@ -47,3 +47,19 @@ main .auditorium{background-size:cover}
 main aside{border:1px solid #79502e;border-radius:12px;box-shadow:inset 0 0 0 3px #21130c}
 #chat{flex-shrink:0}
 }
+
+
+/* Compact inline chat reactions */
+#log section{grid-template-columns:auto minmax(0,1fr);gap:3px 7px}
+#log strong{grid-column:2}
+#log .message-line{grid-column:2;display:flex;align-items:center;gap:5px;min-width:0}
+#log .bubble{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;flex:0 1 auto}
+#log .reactions{display:flex;align-items:center;gap:3px;flex:0 1 auto;min-width:0}
+#log .reactions>span{display:flex;flex-wrap:wrap;gap:2px}
+#log .reactions button{margin:0;padding:2px 5px;font-size:12px;line-height:1.4;border-radius:12px;white-space:nowrap}
+#log .reactions button[aria-pressed=true]{outline:none;border-color:#e4a442;background:#63401e}
+#log .reactions details{flex:none}
+#log .reactions summary{list-style:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid #87603a;border-radius:50%;color:#eac18a;font:18px/1 Georgia,serif}
+#log .reactions summary::-webkit-details-marker{display:none}
+#log .reaction-picker{position:fixed;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;background:#302016;border:1px solid #987248;border-radius:9px;box-shadow:0 5px 20px #0009}
+#log .reaction-picker button{font-size:18px;padding:4px;border:0}
