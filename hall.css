@@ -137,3 +137,13 @@ html:has(body[data-room-overflow="true"]){overflow-x:auto}
 #room-scale-controls{display:none}
 body:has(main:not([hidden])) #room-scale-controls{display:flex;align-items:center;gap:8px;font:14px Georgia,serif;color:#d9b78e;padding:8px 16px}
 #room-scale-controls select,#room-scale-controls input{font:inherit;max-width:180px}
+
+/* Wings must paint above the body background, outside the central canvas. */
+@media(min-width:851px), (pointer:fine){
+body:has(main:not([hidden])){isolation:isolate;overflow:visible!important}
+body:has(main:not([hidden])) .room-wing{z-index:0;display:block;mask-image:none;background-image:url('https://kevahawkins.github.io/25cinema/assets/hall-wing.webp');background-size:auto 100%;background-position:right center}
+body:has(main:not([hidden])) .room-wing.left{right:100%;left:auto}
+body:has(main:not([hidden])) .room-wing.right{left:100%;right:auto;transform:scaleX(-1)}
+body:has(main:not([hidden])):before{z-index:1}
+body:has(main:not([hidden])) header,body:has(main:not([hidden])) main{z-index:2;position:relative}
+}
