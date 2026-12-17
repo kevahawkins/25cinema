@@ -99,8 +99,7 @@ async function mount(raw,restore){
 }
 function drawMessages(result){
   for(const m of result.messages){
-    const row=document.createElement('p'),name=document.createElement('strong');
-    name.textContent=m.nick+' · ';row.append(name,document.createTextNode(m.body));el('log').append(row);
+    addChatMessage(m);
     el('log').scrollTop=el('log').scrollHeight;
   }
   cursor=result.last;
@@ -120,15 +119,20 @@ async function poll(){
   finally{if(active)setTimeout(poll,1200);}
 }
 el('join').textContent=room?'Присоединиться к просмотру':'Создать комнату';
-el('nick').value=localStorage.getItem('cinema.nick')||'Зритель';
+el('nick').value=localStorage.getItem('cinema.nick')||'';
 el('join').onclick=async()=>{
   el('join').disabled=true;
   try{
+    if (!selected || !el('nick').value.trim()) throw Error('Введи ник и выбери кресло.');
     if(!room){
       const res=await api('create',{});room=res.id;host=res.host;
       sessionStorage.setItem('host.'+room,host);history.replaceState(null,'','?room='+room);
     }
-    const initial=await api('state');cursor=initial.last;
+    const admission = await lounge('join',{nick:el('nick').value.trim(),avatar,seat:selected});
+    const initial=await api('state');cursor=initial.last; firstCursor=cursor;
+    localStorage.setItem('cinema.nick',el('nick').value.trim());
+    el('lobby').hidden=true;document.querySelector('main').hidden=false;
+    renderMembers(admission.members);note('');
     el('role').textContent=host?'Ведущий':'Зритель';el('join').hidden=true;el('source').hidden=!host;
     el('invite').hidden=false;el('send').disabled=false;active=true;
     say(host?'Добавь видео, затем отправь ссылку на комнату.':'Ожидаем видео ведущего.');
@@ -150,6 +154,6 @@ el('chat').onsubmit=async e=>{
   e.preventDefault();const nick=el('nick').value.trim(), body=el('msg').value.trim();
   if(!nick || !body){note('Введи имя и сообщение.');return;}
   el('send').disabled=true;
-  try{await api('chat',{nick,body});localStorage.setItem('cinema.nick',nick);el('msg').value='';}
+  try{await lounge('chat',{body});localStorage.setItem('cinema.nick',nick);el('msg').value='';}
   catch(err){note(err.message);}finally{el('send').disabled=false;}
 };
