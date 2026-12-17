@@ -76,11 +76,11 @@ el('gifts').onclick=async e=>{
 };
 function addChatMessage(m){
   const row=document.createElement('section'),name=document.createElement('strong');
-  name.textContent=m.nick;const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent=m.body;row.append(portrait(m.avatar),name,bubble);
+  name.textContent=m.nick;const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent=m.body;row.append(portrait(m.avatar),name);const line=document.createElement('div');line.className='message-line';line.append(bubble);row.append(line);
   const controls=document.createElement('div'), totals=document.createElement('span'), menu=document.createElement('details'),summary=document.createElement('summary');
-  controls.className='reactions';totals.id='reactions-'+m.id;summary.textContent='☺ +';summary.ariaLabel='Добавить реакцию';menu.append(summary);
-  for(const emoji of emojis)menu.append(reactionButton(m.id,emoji,menu));
-  controls.append(totals,menu);row.append(controls);el('log').append(row);
+  controls.className='reactions';totals.id='reactions-'+m.id;summary.textContent='☺';summary.title='Добавить реакцию';summary.ariaLabel='Добавить реакцию';menu.append(summary);
+  const picker=document.createElement('div');picker.className='reaction-picker';for(const emoji of emojis)picker.append(reactionButton(m.id,emoji,menu));menu.append(picker);menu.addEventListener('toggle',()=>{if(!menu.open)return;for(const other of document.querySelectorAll('#log .reactions details[open]'))if(other!==menu)other.open=false;const r=summary.getBoundingClientRect();picker.style.left=Math.max(8,Math.min(r.right-picker.offsetWidth,innerWidth-picker.offsetWidth-8))+'px';picker.style.top=Math.max(8,r.top-picker.offsetHeight-5)+'px';});
+  controls.append(totals,menu);line.append(controls);el('log').append(row);
 }
 function reactionButton(id,emoji,menu){
   const btn=document.createElement('button');btn.textContent=emoji;
