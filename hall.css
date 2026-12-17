@@ -169,3 +169,7 @@ main .auditorium .controls{position:static;transform:none;width:auto;margin:3px 
 main aside{position:static;width:100%;height:auto;min-height:340px;padding:16px;background:#28190f}
 body:has(main:not([hidden])) .room-wing{display:none}
 }
+
+/* Guest source form must remain hidden despite layout overrides. */
+#source[hidden]{display:none!important}
+.controls:has(#source[hidden]):has(#resume[hidden]){display:none!important}
