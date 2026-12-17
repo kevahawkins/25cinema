@@ -1,27 +1,19 @@
-const faces = ['🦊','🐈','🐼','🦉','🐸','🐰','🐻','🐧'];
+const faces = [];
 const emojis = ['💛','😂','😍','😮','😢','😱','👏','🔥','🍿','👍'];
 const ticket = sessionStorage.getItem('cinema.ticket') || crypto.randomUUID();
 sessionStorage.setItem('cinema.ticket',ticket);
-let avatar = localStorage.getItem('cinema.avatar') || faces[0];
+let avatar = (localStorage.getItem('cinema.avatar') || '').startsWith('data:image/jpeg;base64,') ? localStorage.getItem('cinema.avatar') : '';
 el('attendance').open = !matchMedia('(max-width:740px)').matches;
 let selected = 0, firstCursor = 0, members = [];
-for (const face of faces) el('face').add(new Option(face,face));
+
 function portrait(value){
   if (value?.startsWith('data:image/jpeg;base64,')){
     const img = document.createElement('img');img.className='avatar';img.alt='';img.src=value;return img;
   }
-  const span=document.createElement('span');span.className='avatar';span.textContent=value||'🎟️';return span;
+  const span=document.createElement('span');span.className='avatar';span.textContent='';span.style.background='#795331';return span;
 }
-function showAvatar(){
-  if(!faces.includes(avatar) && !el('face').querySelector('[value="custom"]'))el('face').add(new Option('Моё фото','custom'));
-  el('face').value=faces.includes(avatar)?avatar:'custom';
-  el('preview').replaceChildren(portrait(avatar));
-}
+function showAvatar(){el('preview').replaceChildren();if(avatar)el('preview').append(portrait(avatar));}
 showAvatar();
-el('face').onchange=()=>{
-  if(el('face').value==='custom'){el('photo').click();showAvatar();return;}
-  avatar=el('face').value;showAvatar();
-};
 el('photo').onchange=async()=>{
   const file=el('photo').files[0];if(!file)return;
   try{
