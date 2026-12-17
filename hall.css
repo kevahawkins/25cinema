@@ -103,3 +103,10 @@ aside ::-webkit-scrollbar-track{background:transparent}
 #msg{font-size:1em}
 #leave{font-size:.8em}
 @media(max-width:850px){main .auditorium .stage{overflow:hidden;background:#000}main aside{font-size:15px}#log{max-height:40svh}}
+
+/* Browser zoom must scale the entire room, not cancel itself through viewport units. */
+@media(min-width:851px){
+body:has(main:not([hidden])){--canvas-width:clamp(1100px, min(100vw,150svh), 2304px);width:var(--canvas-width);margin-inline:auto}
+html:has(body main:not([hidden])){overflow-x:auto}
+body:has(main:not([hidden])){--hall-height:calc(var(--canvas-width)*2/3)}
+}
