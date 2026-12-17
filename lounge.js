@@ -76,7 +76,7 @@ el('gifts').onclick=async e=>{
 };
 function addChatMessage(m){
   const row=document.createElement('section'),name=document.createElement('strong');
-  name.textContent=m.nick+' · ';row.append(portrait(m.avatar),' ',name,document.createTextNode(m.body));
+  name.textContent=m.nick;const bubble=document.createElement('span');bubble.className='bubble';bubble.textContent=m.body;row.append(portrait(m.avatar),name,bubble);
   const controls=document.createElement('div'), totals=document.createElement('span'), menu=document.createElement('details'),summary=document.createElement('summary');
   controls.className='reactions';totals.id='reactions-'+m.id;summary.textContent='☺ +';summary.ariaLabel='Добавить реакцию';menu.append(summary);
   for(const emoji of emojis)menu.append(reactionButton(m.id,emoji,menu));

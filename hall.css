@@ -1,0 +1,28 @@
+body:has(main:not([hidden])){--hall-height:clamp(650px,100svh,78vw);--head:calc(var(--hall-height)*.097);background:#19100c;color:#f8e6cb;font:16px/1.35 Georgia,serif}
+body:has(main:not([hidden])) header{position:relative;z-index:1;width:100%;height:var(--head);padding:0 3.2%;box-sizing:border-box;background:transparent;border:0;box-shadow:none}
+body:has(main:not([hidden])) header img{width:clamp(180px,16vw,280px)}
+#invite{background:#ffad18;color:#251507;font:700 clamp(16px,1.35vw,22px) Georgia,serif}
+body:has(main:not([hidden])):before{content:'';position:absolute;inset:0 0 auto;height:var(--hall-height);background:url('./assets/hall.webp') center / 100% 100% no-repeat;pointer-events:none}
+main:not([hidden]){position:relative;display:block;height:calc(var(--hall-height) - var(--head));margin:0;padding:0;max-width:none}
+.auditorium .front-row,.auditorium .stage:before,.auditorium .stage:after{display:none}
+.auditorium .stage{position:absolute;left:14.55%;width:57.35%;top:12.9%;height:55.5%;background:#080604;box-shadow:none;padding:0}
+#screen{width:100%;height:100%;aspect-ratio:auto;background:#0b0806 url('./assets/station.webp') center/cover;overflow:hidden}
+#screen p{align-self:end;margin:0;width:100%;background:#100b08e8;padding:10px;text-align:center;color:#e1c59e}
+.auditorium .controls{position:absolute;top:100%;left:0;right:0;border:0;padding:14px 5%;box-shadow:none}
+aside{position:absolute;inset:7.8% 2.15% auto 80.4%;height:59.4%;display:flex;flex-flow:column;padding:0;background:transparent;border:0;box-shadow:none;min-height:0}
+aside #attendance{max-height:34%;overflow:auto;border-bottom:1px solid #987248;padding-bottom:5px}
+#count,aside h2{font:500 clamp(18px,1.65vw,28px) Georgia,serif;margin:3px 0 6px}
+#guests{margin:0}#guests li{display:flex;align-items:center;gap:8px;margin:6px 0;color:#ffebcf;font-size:clamp(14px,1.12vw,19px)}
+.avatar{width:clamp(28px,2.7vw,46px);height:clamp(28px,2.7vw,46px)}
+.treats{font-size:.87rem;color:#dbb98e}.treats[open]{max-height:32%;overflow:auto}
+#log{flex:1;min-height:0;height:auto;border:0;margin:6px 0;overflow:auto}
+#log section{display:grid;grid-template-columns:auto 1fr;gap:3px 7px;align-items:start}
+#log .avatar{grid-row:span 2}#log strong{font:600 .85rem Georgia,serif}
+.bubble{padding:7px 10px;background:#56371fcf;border-radius:11px;width:fit-content}
+.reactions{grid-column:2}.reactions button{background:transparent;color:#ffc04b;border:1px solid #8b623b}
+#chat{display:flex;align-items:center;border:1px solid #87603a;border-radius:10px;background:#25170ed9;padding:2px 6px}
+#msg{min-width:0;margin:0;border:0;background:transparent;color:#fff4dc;resize:none;padding:8px}
+#send{background:transparent;color:#ffb32a;margin:0;padding:6px;font-size:21px}
+#leave{align-self:end;font:13px Georgia,serif;color:#d4b895;background:transparent;padding:3px 0;margin:3px 0}
+#notice:not(:empty){position:fixed;z-index:5;bottom:10px;left:50%;transform:translateX(-50%);background:#261a13f2;color:#fff1d2;border-radius:10px;padding:8px 14px;max-width:90vw;pointer-events:none}
+@media(max-width:850px){body:has(main:not([hidden])){--head:66px}body:has(main:not([hidden])):before{height:66px;background:#160e0a}main:not([hidden]){height:auto;display:flex;flex-direction:column;gap:8px}main .auditorium{position:relative;background:url('./assets/hall.webp') left top / 129% 100% no-repeat;padding:10% 7% 22% 12%;margin-top:0}main .auditorium .stage{position:static;width:auto;height:auto;aspect-ratio:16/9}main .auditorium .controls{position:static;margin-top:3px;padding:4px;background:#20150ff2}main aside{position:static;height:auto;min-height:340px;padding:16px;width:100%;background:#28190f}#log{flex:auto;min-height:130px;max-height:250px}aside #attendance{max-height:160px}#guests li{font-size:16px}.treats[open]{max-height:none}}
