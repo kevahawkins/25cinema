@@ -110,3 +110,30 @@ body:has(main:not([hidden])){--canvas-width:clamp(1100px, min(100vw,150svh), 230
 html:has(body main:not([hidden])){overflow-x:auto}
 body:has(main:not([hidden])){--hall-height:calc(var(--canvas-width)*2/3)}
 }
+
+/* Unified desktop canvas. Decorative wings are independent of the live room. */
+@media(min-width:851px), (pointer:fine){
+html:has(main:not([hidden])){background:#19100c;overflow:auto}
+body:has(main:not([hidden])){--canvas-width:1536px;--hall-height:1024px;--head:99.328px;width:1536px;min-width:1536px;min-height:1024px;margin:0 auto;zoom:var(--room-scale,1);position:relative}
+body:has(main:not([hidden])):before{width:1536px;height:1024px}
+body:has(main:not([hidden])) header img{width:246px}
+#invite{font-size:21px}
+aside{font-size:17px}
+#count,aside h2{font-size:1.45em}
+#guests li{font-size:1em}
+aside .avatar{width:2.35em;height:2.35em}
+main:not([hidden]){display:block;height:924.672px}
+main .auditorium{position:static;background:none;padding:0;margin:0}
+main .auditorium .stage{position:absolute;left:15.2%;width:56.2%;top:12%;height:57%;aspect-ratio:auto}
+main aside{position:absolute;inset:7.8% 2.15% auto 80.4%;height:59.4%;width:auto;min-height:0;padding:0;background:transparent;border:0;box-shadow:none}
+#log{flex:1;min-height:0;max-height:none}
+body:has(main:not([hidden])) .room-wing{display:block;position:absolute;top:0;width:1024px;height:1024px;background:url('./assets/hall-wing.webp') right center/auto 100% no-repeat;pointer-events:none;z-index:-1}
+.room-wing.left{right:100%;mask-image:linear-gradient(to right,transparent,#000 25%,#000 96%,transparent)}
+.room-wing.right{left:100%;transform:scaleX(-1);mask-image:linear-gradient(to right,transparent,#000 25%,#000 96%,transparent)}
+html:has(main:not([hidden])){overflow-x:clip}
+html:has(body[data-room-overflow="true"]){overflow-x:auto}
+}
+.room-wing{display:none}
+#room-scale-controls{display:none}
+body:has(main:not([hidden])) #room-scale-controls{display:flex;align-items:center;gap:8px;font:14px Georgia,serif;color:#d9b78e;padding:8px 16px}
+#room-scale-controls select,#room-scale-controls input{font:inherit;max-width:180px}
