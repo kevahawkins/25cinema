@@ -175,3 +175,17 @@ body:has(main:not([hidden])) .room-wing{display:none}
 .controls:has(#source[hidden]):has(#resume[hidden]){display:none!important}
 
 #guests .guest-nick{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;display:inline;cursor:pointer}#guests button.guest-nick:hover{text-decoration:underline;color:#ffbf40}#log section.gift-action{display:block}#log .gift-action .message-line{align-items:center}#log .gift-action .bubble{font-style:italic;background:transparent;color:#d9b78e;padding:4px 0;font-weight:400}
+
+.scenery,body:has(main[hidden]) .booth{display:none}
+@media(min-width:851px){
+  body:has(main:not([hidden])) .scenery{display:block;position:absolute;inset:0 auto auto 0;width:100%;height:auto;overflow:visible;pointer-events:none;z-index:1}
+  body:has(main:not([hidden])) .room-wing{background-image:url('./assets/hall-wing.webp')}
+}
+.controls.booth{position:relative;margin:0 auto;width:min(100%,880px);padding:24px clamp(16px,4vw,48px) 32px;box-sizing:border-box;border:0;background:transparent;box-shadow:none;font:15px/1.45 system-ui,sans-serif;color:#f4e3cd}
+.booth #role{font:600 13px/1.5 system-ui,sans-serif;color:#e8bc78}
+.booth #status{color:#c6b5a5;margin:2px 0 14px}
+.booth #source{display:flex;align-items:flex-end;gap:10px;margin:0}
+.booth #source label{flex:1;min-width:0;font:500 13px/1.5 system-ui,sans-serif}
+.booth #url{display:block;width:100%;box-sizing:border-box;height:44px;margin:5px 0 0;border:1px solid #695143;border-radius:12px;background:#231b18;color:#fff4e4;font:15px system-ui;padding:0 14px}
+.booth #source button,.booth #resume{height:auto;min-height:44px;border:0;border-radius:24px;margin:0;padding:0 22px;background:#ffc057;color:#26180a;font:650 15px system-ui;box-shadow:none}
+@media(max-width:520px){.booth #source{flex-direction:column;align-items:stretch}}
