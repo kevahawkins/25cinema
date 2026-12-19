@@ -43,6 +43,17 @@ function drawSeats(){
   }
 }
 function renderMembers(next){
+    const returning = next.find(g => g.mine);
+  const navigation = performance.getEntriesByType('navigation')[0];
+
+  if (!active && !el('join').disabled &&
+      navigation?.type === 'reload' && returning) {
+    selected = returning.seat;
+    el('nick').value = returning.nick;
+    avatar = returning.avatar || '';
+    openHall(next);
+    return;
+  }
   const changed=JSON.stringify(next)!==JSON.stringify(members);members=next;
   if(!active){
     if(members.some(g=>g.seat===selected&&!g.mine))selected=0;
