@@ -125,6 +125,26 @@ async function poll(){
 }
 el('join').textContent=room?'Присоединиться к просмотру':'Создать комнату';
 el('nick').value=localStorage.getItem('cinema.nick')||'';
+function openHall(roomMembers) {
+  if (active) return;
+  active = true;
+
+  el('lobby').hidden = true;
+  document.querySelector('main').hidden = false;
+  renderMembers(roomMembers);
+  note('');
+
+  el('role').textContent = host ? 'Ведущий' : 'Зритель';
+  el('join').hidden = true;
+  el('source').hidden = !host;
+  el('invite').hidden = false;
+  el('send').disabled = false;
+
+  say(host
+    ? 'Добавь видео, затем отправь ссылку на комнату.'
+    : 'Ожидаем видео ведущего.');
+  poll();
+}
 el('join').onclick=async()=>{
   el('join').disabled=true;
   try{
@@ -135,12 +155,7 @@ el('join').onclick=async()=>{
     }
     const admission = await lounge('join',{nick:el('nick').value.trim(),avatar,seat:selected});
     localStorage.setItem('cinema.nick',el('nick').value.trim());
-    el('lobby').hidden=true;document.querySelector('main').hidden=false;
-    renderMembers(admission.members);note('');
-    el('role').textContent=host?'Ведущий':'Зритель';el('join').hidden=true;el('source').hidden=!host;
-    el('invite').hidden=false;el('send').disabled=false;active=true;
-    say(host?'Добавь видео, затем отправь ссылку на комнату.':'Ожидаем видео ведущего.');
-    poll();
+    openHall(admission.members);
   }catch(e){note(e.message);el('join').disabled=false;}
 };
 el('source').onsubmit=async e=>{
