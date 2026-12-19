@@ -109,7 +109,12 @@ async function poll(){
     const start=performance.now();
     const res=await api('state'+(cursor===null?'':'?after='+cursor));
     const received=performance.now();
-    drawMessages(res);
+    if (cursor === null) {
+  cursor = res.last;
+  firstCursor = cursor;
+} else {
+  drawMessages(res);
+}
     snapshot={...res.room,pos:res.room.pos+(res.room.playing?(res.now-res.room.stamp)/1000:0)};
     sampledAt=(start+received)/2;
     if(snapshot.url && source!==snapshot.url && (!host||!source)) await mount(snapshot.url,true);
@@ -129,7 +134,6 @@ el('join').onclick=async()=>{
       sessionStorage.setItem('host.'+room,host);history.replaceState(null,'','?room='+room);
     }
     const admission = await lounge('join',{nick:el('nick').value.trim(),avatar,seat:selected});
-    const initial=await api('state');cursor=initial.last; firstCursor=cursor;
     localStorage.setItem('cinema.nick',el('nick').value.trim());
     el('lobby').hidden=true;document.querySelector('main').hidden=false;
     renderMembers(admission.members);note('');
