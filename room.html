@@ -96,7 +96,18 @@
       font-size: 15px;
     }
   }
-</style>
+@media (min-width: 2048px) {
+  body:has(main:not([hidden])) {
+    --canvas-width: clamp(1536px, 150svh, calc(100vw - 512px));
+    --hall-height: calc(var(--canvas-width) * 2 / 3);
+    width: var(--canvas-width);
+  }
+
+  #video-tools {
+    width: min(320px, calc((100vw - var(--canvas-width)) / 2 - 32px));
+  }
+}
+  </style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
 <clipPath id="chair-left"><path d="M1 839Q-61 865 -91 901C-106 921 -108 951 -104 1024H1Z"/></clipPath>
