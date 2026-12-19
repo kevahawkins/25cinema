@@ -96,30 +96,96 @@
       font-size: 15px;
     }
   }
+html:root:has(main:not([hidden])) {
+  height: 100dvh;
+  overflow: clip;
+}
+body:has(main:not([hidden])) {
+  --canvas-width: min(100vw, 150dvh);
+  --hall-height: calc(var(--canvas-width) * 2 / 3);
+  width: var(--canvas-width);
+  height: 100dvh;
+  min-height: 0;
+}
+#notice:empty { display: none; }
+
 @media (min-width: 2048px) {
   body:has(main:not([hidden])) {
-    --canvas-width: clamp(1536px, 150svh, calc(100vw - 512px));
-    --hall-height: calc(var(--canvas-width) * 2 / 3);
-    width: var(--canvas-width);
+    --canvas-width: min(calc(100vw - 512px), 150dvh);
   }
-
   #video-tools {
     width: min(320px, calc((100vw - var(--canvas-width)) / 2 - 32px));
   }
 }
-  @media (min-width: 851px) {
+@media (min-width: 851px) {
   body:has(main:not([hidden])) .room-wing {
-    width: min(
-      var(--hall-height),
-      max(0px, calc((100vw - var(--canvas-width)) / 2))
-    );
-  }
-
-  html:root:has(main:not([hidden])) {
-    overflow-x: clip;
+    width: min(var(--hall-height), calc((100vw - var(--canvas-width)) / 2));
   }
 }
-  </style>
+@media (max-width: 850px), (max-height: 540px) and (max-width: 2047px) {
+  body:has(main:not([hidden])) {
+    --head: 48px;
+    width: 100%;
+    background: #160e0a;
+  }
+  body:has(main:not([hidden])) :is(.room-wing, .scenery),
+  body:has(main:not([hidden]))::before { display: none; }
+  header #invite, header #video-tools-toggle {
+    margin-block: 0; padding: 6px 10px; white-space: nowrap; font-size: 15px;
+  }
+  body:has(main:not([hidden])) header img { width: min(30vw, 160px); }
+  main:not([hidden]) {
+    display: grid;
+    grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr);
+    height: calc(100dvh - var(--head));
+    gap: 0;
+  }
+  main .auditorium {
+    position: relative;
+    container-type: size;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  main .auditorium::before {
+    content: "";
+    clip-path: inset(0 max(0px, calc(50% - var(--art) * .39)) 0 0);
+    position: absolute;
+    inset: 0;
+    --art: min(130cqw, 150cqh);
+    background: url('./assets/hall.webp') calc(50% + var(--art) * .115) center /
+                var(--art) auto no-repeat;
+  }
+  main .auditorium .stage {
+    --art: min(130cqw, 150cqh);
+    position: absolute;
+    left: calc(50% - var(--art) * .233);
+    top: calc(50% - var(--art) * .202);
+    width: calc(var(--art) * .562);
+    height: calc(var(--art) * .343);
+    padding: 0;
+  }
+  main aside {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 6px 10px;
+    background: #28190f;
+  }
+  main aside #attendance, main aside .treats[open] {
+    max-height: 22%;
+    overflow-y: auto;
+  }
+  main aside #log { flex: 1; min-height: 0; max-height: none; }
+  @media (orientation: landscape) {
+    main:not([hidden]) {
+      grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+}
+</style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
 <clipPath id="chair-left"><path d="M1 839Q-61 865 -91 901C-106 921 -108 951 -104 1024H1Z"/></clipPath>
@@ -159,3 +225,4 @@
   updateVideoTools();
   rightPanelFits.addEventListener('change', updateVideoTools);
 </script></html>
+
