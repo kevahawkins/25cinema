@@ -185,7 +185,79 @@ body:has(main:not([hidden])) {
     }
   }
 }
-</style>
+/* Шапка и чат в зале с боковой панелью */
+@media (min-width: 851px) and (min-height: 541px) {
+  body:has(main:not([hidden])) header img {
+    width: clamp(110px, calc(var(--canvas-width) * .15), 246px);
+    max-height: calc(var(--head) * .76);
+    object-fit: contain;
+  }
+
+  body:has(main:not([hidden])) #invite {
+    font-size: clamp(13px, calc(var(--canvas-width) * .012), 19px);
+    line-height: 1.15;
+    padding: .5em .95em;
+    margin-block: 0;
+  }
+
+  main aside {
+    container-type: inline-size;
+  }
+
+  main aside #count,
+  main aside h2 {
+    font-size: clamp(15px, 8cqi, 21px);
+    line-height: 1.2;
+  }
+
+  main aside #guests li,
+  main aside #log,
+  main aside #msg {
+    font-size: clamp(13px, 6.5cqi, 16px);
+  }
+}
+
+/* Аватар слева, ник и номер кресла справа на двух строках */
+main aside #guests li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  row-gap: 0;
+  align-items: center;
+  line-height: 1.2;
+  margin: 5px 0;
+}
+
+main aside #guests .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 1.8em;
+  height: 1.8em;
+}
+
+main aside #guests .guest-nick {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+main aside #chat {
+  min-width: 0;
+}
+
+main aside #msg {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+main aside #send {
+  flex: 0 0 auto;
+}
+  </style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
 <clipPath id="chair-left"><path d="M1 839Q-61 865 -91 901C-106 921 -108 951 -104 1024H1Z"/></clipPath>
