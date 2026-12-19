@@ -1,4 +1,102 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>25-й кадр</title><link rel="stylesheet" href="./room.css"><link rel="stylesheet" href="./hall.css?v=15">
+  <style>
+  /* Убираем ковёр, который продолжался под креслами. */
+  html:has(main:not([hidden])) {
+    background: #160e0a;
+    overflow-x: clip;
+  }
+
+  #video-tools-toggle {
+    display: none;
+    margin: 0 8px 0 auto;
+    padding: 8px 14px;
+    border: 1px solid #795331;
+    border-radius: 24px;
+    background: #291b12;
+    color: #ffce81;
+    font: 600 15px Georgia, serif;
+  }
+
+  /* Форма уже получает hidden от сайта, если вошёл гость. */
+  @media (max-width: 2047px) {
+    body:has(main:not([hidden])):has(#source:not([hidden])) #video-tools-toggle {
+      display: inline-block;
+    }
+  }
+
+  #video-tools {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 12px 12px auto auto;
+    width: min(320px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #795331;
+    border-radius: 12px;
+    background: #281b13;
+    color: #f4e3cd;
+    box-shadow: 0 8px 28px #0007;
+  }
+
+  #video-tools[popover]:not(:popover-open),
+  #video-tools:has(#source[hidden]),
+  body:has(main[hidden]) #video-tools {
+    display: none;
+  }
+
+  #video-tools #source {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #video-tools::backdrop {
+    background: #100a0640;
+  }
+
+  /* Когда справа от зала достаточно места, форма стоит на панели. */
+  @media (min-width: 2048px) {
+    #video-tools {
+      position: absolute;
+      inset: calc(var(--hall-height) * .17) auto auto calc(100% + 16px);
+      width: min(320px, calc((100vw - 1536px) / 2 - 32px));
+      z-index: 3;
+    }
+  }
+
+  .stage > #resume {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: 85%;
+    margin: 0;
+  }
+
+  @media (max-width: 850px) {
+    body main .auditorium .stage {
+      position: relative;
+    }
+  }
+
+  @media (max-width: 520px) {
+    body:has(main:not([hidden])) header {
+      padding-inline: 8px;
+    }
+
+    body:has(main:not([hidden])) header img {
+      width: min(29vw, 150px);
+    }
+
+    #invite, #video-tools-toggle {
+      padding: 8px 10px;
+      font-size: 15px;
+    }
+  }
+</style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
 <clipPath id="chair-left"><path d="M1 839Q-61 865 -91 901C-106 921 -108 951 -104 1024H1Z"/></clipPath>
@@ -7,7 +105,34 @@
 <g mask="url(#wall-blend)"><image href="./assets/hall-wing.webp" x="-1024" width="1024" height="1024" transform="scale(-1 1)"/></g>
 <g clip-path="url(#chair-left)"><image href="./assets/hall.webp" width="1536" height="1024" transform="matrix(-1 .88 0 1 0 0)"/></g>
 <g clip-path="url(#chair-right)"><image href="./assets/hall.webp" width="1536" height="1024" transform="matrix(-1 -.88 0 1 3072 1351.68)"/></g>
-</svg><header><a href="./" class="brand"><img src="./assets/wordmark.webp" alt="25-й кадр"></a><button id="invite" hidden><span aria-hidden="true">⚭</span> Пригласить</button></header>
+</svg><header><a href="./" class="brand"><img src="./assets/wordmark.webp" alt="25-й кадр"></a><button id="video-tools-toggle" type="button" popovertarget="video-tools">Видео</button><button id="invite" hidden><span aria-hidden="true">⚭</span> Пригласить</button></header>
 <section id="lobby"><h1>Твой билет в зал</h1><label>Ник<input id="nick" maxlength="40" autocomplete="nickname"></label><label>Аватар<input type="file" id="photo" accept="image/*"></label><p id="preview"></p><h2>Выбери место</h2><div class="screenline">Экран</div><div id="seats"></div><button id="join">Занять место</button></section>
-<p id="notice" role="status"></p><main hidden><article class="auditorium"><div class="stage"><div id="screen"><p>Здесь появится видео ведущего</p></div></div><div class="front-row" aria-hidden="true"></div></article>
-<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2>Чат</h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside></main><div class="controls booth"><span id="role"></span><p id="status" role="status"></p><button id="resume" hidden>Включить видео на этом устройстве</button><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script><script src="./config.js"></script><script defer src="./room.js"></script><script defer src="./lounge.js?v=14"></script></html>
+<p id="notice" role="status"></p><main hidden><article class="auditorium"><div class="stage"><button id="resume" hidden>Включить видео на этом устройстве</button><div id="screen"><p>Здесь появится видео ведущего</p></div></div><div class="front-row" aria-hidden="true"></div></article>
+<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2>Чат</h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script><script src="./config.js"></script><script defer src="./room.js"></script><script defer src="./lounge.js?v=14"></script>
+<script>
+  const videoTools = document.getElementById('video-tools');
+  const videoToggle = document.getElementById('video-tools-toggle');
+  const rightPanelFits = window.matchMedia('(min-width: 2048px)');
+
+  function updateVideoTools() {
+    if (rightPanelFits.matches) {
+      videoTools.removeAttribute('popover');
+    } else {
+      videoTools.setAttribute('popover', 'auto');
+    }
+  }
+
+  videoTools.addEventListener('beforetoggle', (event) => {
+    if (event.newState === 'open') {
+      const button = videoToggle.getBoundingClientRect();
+      videoTools.style.setProperty(
+        'top', `${Math.round(button.bottom + 8)}px`
+      );
+    } else {
+      videoTools.style.removeProperty('top');
+    }
+  });
+
+  updateVideoTools();
+  rightPanelFits.addEventListener('change', updateVideoTools);
+</script></html>
