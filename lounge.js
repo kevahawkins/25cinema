@@ -97,12 +97,6 @@ function renderReactions(rows){
     const list=rows.filter(r=>'reactions-'+r.id===span.id);
     const signature=JSON.stringify(list);if(span.dataset.signature===signature)continue;
     span.dataset.signature=signature;span.replaceChildren();
-    if(list.some(r=>r.names?.length)){
-      const authors=document.createElement('details'), label=document.createElement('summary');
-      label.textContent='Кто реагировал';authors.append(label);
-      for(const r of list){const entry=document.createElement('div');entry.textContent=r.emoji+' '+(r.names||[]).join(', ');authors.append(entry);}
-      span.append(authors);
-    }
     for(const r of list){const btn=reactionButton(r.id,r.emoji);btn.textContent+=' '+r.n;btn.setAttribute('aria-pressed',String(r.mine));if(r.names?.length){
       btn.title=r.names.join(', ');
       btn.setAttribute('aria-label',r.emoji+' · '+btn.title);
