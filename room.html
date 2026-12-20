@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>25-й кадр</title><link rel="stylesheet" href="./room.css"><link rel="stylesheet" href="./hall.css?v=15">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>25-й кадр</title><link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1"><link rel="stylesheet" href="./room.css"><link rel="stylesheet" href="./hall.css?v=15">
   <style>
   /* Убираем ковёр, который продолжался под креслами. */
   html:has(main:not([hidden])) {
@@ -96,6 +96,183 @@
       font-size: 15px;
     }
   }
+html:root:has(main:not([hidden])) {
+  height: 100dvh;
+  overflow: clip;
+}
+body:has(main:not([hidden])) {
+  --canvas-width: min(100vw, 150dvh);
+  --hall-height: calc(var(--canvas-width) * 2 / 3);
+  width: var(--canvas-width);
+  height: 100dvh;
+  min-height: 0;
+}
+#notice:empty { display: none; }
+
+@media (min-width: 2048px) {
+  body:has(main:not([hidden])) {
+    --canvas-width: min(calc(100vw - 512px), 150dvh);
+  }
+  #video-tools {
+    width: min(320px, calc((100vw - var(--canvas-width)) / 2 - 32px));
+  }
+}
+@media (min-width: 851px) {
+  body:has(main:not([hidden])) .room-wing {
+    width: min(var(--hall-height), calc((100vw - var(--canvas-width)) / 2));
+  }
+}
+@media (max-width: 1100px), (max-height: 540px) and (max-width: 2047px) {
+  body:has(main:not([hidden])) {
+    --head: 48px;
+    width: 100%;
+    background: #160e0a;
+  }
+  body:has(main:not([hidden])) :is(.room-wing, .scenery),
+  body:has(main:not([hidden]))::before { display: none; }
+  header #invite, header #video-tools-toggle {
+    margin-block: 0; padding: 6px 10px; white-space: nowrap; font-size: 15px;
+  }
+  body:has(main:not([hidden])) header img { width: min(30vw, 160px); }
+  main:not([hidden]) {
+    display: grid;
+    grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr);
+    height: calc(100dvh - var(--head));
+    gap: 0;
+  }
+  main .auditorium {
+    position: relative;
+    container-type: size;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  main .auditorium::before {
+    content: "";
+    clip-path: inset(0 max(0px, calc(50% - var(--art) * .39)) 0 0);
+    position: absolute;
+    inset: 0;
+    --art: min(130cqw, 150cqh);
+    background: url('./assets/hall.webp') calc(50% + var(--art) * .115) center /
+                var(--art) auto no-repeat;
+  }
+  main .auditorium .stage {
+    --art: min(130cqw, 150cqh);
+    position: absolute;
+    left: calc(50% - var(--art) * .233);
+    top: calc(50% - var(--art) * .202);
+    width: calc(var(--art) * .562);
+    height: calc(var(--art) * .343);
+    padding: 0;
+  }
+  main aside {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 6px 10px;
+    background: #28190f;
+  }
+  main aside #attendance, main aside .treats[open] {
+    max-height: 22%;
+    overflow-y: auto;
+  }
+  main aside #log { flex: 1; min-height: 0; max-height: none; }
+  @media (orientation: landscape) and (max-height: 480px) {
+    main:not([hidden]) {
+      grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+}
+/* Шапка и чат в зале с боковой панелью */
+@media (min-width: 851px) and (min-height: 541px) {
+  body:has(main:not([hidden])) header img {
+    width: clamp(110px, calc(var(--canvas-width) * .15), 246px);
+    max-height: calc(var(--head) * .76);
+    object-fit: contain;
+  }
+
+  body:has(main:not([hidden])) #invite {
+    font-size: clamp(13px, calc(var(--canvas-width) * .012), 19px);
+    line-height: 1.15;
+    padding: .5em .95em;
+    margin-block: 0;
+  }
+
+  main aside {
+    container-type: inline-size;
+  }
+
+  main aside #count,
+  main aside h2 {
+    font-size: clamp(15px, 8cqi, 21px);
+    line-height: 1.2;
+  }
+
+  main aside #guests li,
+  main aside #log,
+  main aside #msg {
+    font-size: clamp(13px, 6.5cqi, 16px);
+  }
+}
+
+/* Аватар слева, ник и номер кресла справа на двух строках */
+main aside #guests li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  row-gap: 0;
+  align-items: center;
+  line-height: 1.2;
+  margin: 5px 0;
+}
+
+main aside #guests .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 1.8em;
+  height: 1.8em;
+}
+
+main aside #guests .guest-nick {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+main aside #chat {
+  min-width: 0;
+}
+
+main aside #msg {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+main aside #send {
+  flex: 0 0 auto;
+}
+  
+.chat-heading{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#view-mode{font:600 13px system-ui;color:#ffd69a;background:#34251d;border:1px solid #735438;border-radius:20px;padding:5px 10px}
+body.cinema-view main:not([hidden]){position:fixed;inset:0;z-index:10;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(250px,24vw,380px);gap:0;height:100dvh;width:100vw;background:#000}
+body.cinema-view main .auditorium,body.cinema-view main .auditorium .stage{position:relative;inset:auto;width:100%;height:100%;padding:0;margin:0;background:#000}
+body.cinema-view main .auditorium::before,body.cinema-view :is(#attendance,.treats,#leave,header,#video-tools){display:none!important}
+body.cinema-view main aside{position:static;width:auto;height:auto;min-height:0;padding:12px;background:#221814}
+body.cinema-view #log{flex:1;max-height:none;min-height:0}
+body.cinema-view #screen video{object-fit:contain}
+@media(max-width:1100px) and (min-height:481px), (max-width:650px){
+ body.cinema-view main:not([hidden]){grid-template:minmax(0,min(56.25vw,62dvh)) minmax(0,1fr)/1fr}
+}
+@media(min-width:851px) and (max-width:1100px) and (min-height:481px){
+ main:not([hidden]){grid-template:minmax(0,min(56.25vw,60dvh)) minmax(0,1fr)/1fr}
+ body main .auditorium .stage{inset:0;width:100%;height:100%}
+}
 </style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
@@ -108,7 +285,7 @@
 </svg><header><a href="./" class="brand"><img src="./assets/wordmark.webp" alt="25-й кадр"></a><button id="video-tools-toggle" type="button" popovertarget="video-tools">Видео</button><button id="invite" hidden><span aria-hidden="true">⚭</span> Пригласить</button></header>
 <section id="lobby"><h1>Твой билет в зал</h1><label>Ник<input id="nick" maxlength="40" autocomplete="nickname"></label><label>Аватар<input type="file" id="photo" accept="image/*"></label><p id="preview"></p><h2>Выбери место</h2><div class="screenline">Экран</div><div id="seats"></div><button id="join">Занять место</button></section>
 <p id="notice" role="status"></p><main hidden><article class="auditorium"><div class="stage"><button id="resume" hidden>Включить видео на этом устройстве</button><div id="screen"><p>Здесь появится видео ведущего</p></div></div><div class="front-row" aria-hidden="true"></div></article>
-<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2>Чат</h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script><script src="./config.js"></script><script defer src="./room.js"></script><script defer src="./lounge.js?v=14"></script>
+<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2 class="chat-heading">Чат <button type="button" id="view-mode" aria-pressed="false">Кино + чат</button></h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script><script src="./config.js"></script><script defer src="./room.js?v=20"></script><script defer src="./lounge.js?v=20"></script>
 <script>
   const videoTools = document.getElementById('video-tools');
   const videoToggle = document.getElementById('video-tools-toggle');
@@ -136,3 +313,4 @@
   updateVideoTools();
   rightPanelFits.addEventListener('change', updateVideoTools);
 </script></html>
+

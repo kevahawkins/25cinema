@@ -1,5 +1,5 @@
 const faces = [];
-const emojis = ['❤️','😂','😍','😮','😢','😱','👏','🔥','🍿','👍'];
+const emojis = ['❤️','😂','😍','😮','😢','😱','👏','🔥','🍿','👍','😈'];
 const ticket = sessionStorage.getItem('cinema.ticket') || crypto.randomUUID();
 sessionStorage.setItem('cinema.ticket',ticket);
 let avatar = (localStorage.getItem('cinema.avatar') || '').startsWith('data:image/jpeg;base64,') ? localStorage.getItem('cinema.avatar') : '';
@@ -43,6 +43,17 @@ function drawSeats(){
   }
 }
 function renderMembers(next){
+    const returning = next.find(g => g.mine);
+  const navigation = performance.getEntriesByType('navigation')[0];
+
+  if (!active && !el('join').disabled &&
+      navigation?.type === 'reload' && returning) {
+    selected = returning.seat;
+    el('nick').value = returning.nick;
+    avatar = returning.avatar || '';
+    openHall(next,true);
+    return;
+  }
   const changed=JSON.stringify(next)!==JSON.stringify(members);members=next;
   if(!active){
     if(members.some(g=>g.seat===selected&&!g.mine))selected=0;
@@ -86,7 +97,17 @@ function renderReactions(rows){
     const list=rows.filter(r=>'reactions-'+r.id===span.id);
     const signature=JSON.stringify(list);if(span.dataset.signature===signature)continue;
     span.dataset.signature=signature;span.replaceChildren();
-    for(const r of list){const btn=reactionButton(r.id,r.emoji);btn.textContent+=' '+r.n;btn.setAttribute('aria-pressed',String(r.mine));span.append(btn);}
+    if(list.some(r=>r.names?.length)){
+      const authors=document.createElement('details'), label=document.createElement('summary');
+      label.textContent='Кто реагировал';authors.append(label);
+      for(const r of list){const entry=document.createElement('div');entry.textContent=r.emoji+' '+(r.names||[]).join(', ');authors.append(entry);}
+      span.append(authors);
+    }
+    for(const r of list){const btn=reactionButton(r.id,r.emoji);btn.textContent+=' '+r.n;btn.setAttribute('aria-pressed',String(r.mine));if(r.names?.length){
+      btn.title=r.names.join(', ');
+      btn.setAttribute('aria-label',r.emoji+' · '+btn.title);
+    }
+    span.append(btn);}
   }
 }
 async function refresh(){
@@ -99,5 +120,14 @@ async function refresh(){
   }catch(e){note(e.message);if(active&&e.message==='Выбери место заново')location.reload();}
   finally{setTimeout(refresh,active?3000:2500);}
 }
-el('leave').onclick=async()=>{try{await lounge('leave');location.reload();}catch(e){note(e.message);}};
+el('leave').onclick=async()=>{try{await lounge('leave');sessionStorage.removeItem(visitKey());location.reload();}catch(e){note(e.message);}};
 drawSeats();refresh();
+
+function dismissReactions(target){
+  for(const menu of document.querySelectorAll('#log .reactions details[open]')){
+    if(!target || !menu.contains(target))menu.open=false;
+  }
+}
+document.addEventListener('pointerdown',event=>dismissReactions(event.target));
+document.addEventListener('focusin',event=>dismissReactions(event.target));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')dismissReactions(null);});

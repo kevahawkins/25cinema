@@ -100,16 +100,24 @@ async function mount(raw,restore){
 function drawMessages(result){
   for(const m of result.messages){
     addChatMessage(m);
+    visitMessages.push(m);
     el('log').scrollTop=el('log').scrollHeight;
   }
   cursor=result.last;
+  if(result.messages.length) saveVisit();
 }
 async function poll(){
   try{
     const start=performance.now();
     const res=await api('state'+(cursor===null?'':'?after='+cursor));
     const received=performance.now();
-    drawMessages(res);
+    if (cursor === null) {
+  cursor = res.last;
+  firstCursor = cursor;
+  saveVisit();
+} else {
+  drawMessages(res);
+}
     snapshot={...res.room,pos:res.room.pos+(res.room.playing?(res.now-res.room.stamp)/1000:0)};
     sampledAt=(start+received)/2;
     if(snapshot.url && source!==snapshot.url && (!host||!source)) await mount(snapshot.url,true);
@@ -120,6 +128,41 @@ async function poll(){
 }
 el('join').textContent=room?'Присоединиться к просмотру':'Создать комнату';
 el('nick').value=localStorage.getItem('cinema.nick')||'';
+let visitMessages=[];
+function visitKey(){return 'cinema.visit.'+room;}
+function saveVisit(){
+  try{sessionStorage.setItem(visitKey(),JSON.stringify({cursor,firstCursor,messages:visitMessages}));}
+  catch{ /* Storage quota: retry replay from the last saved cursor on reload. */ }
+}
+function openHall(roomMembers, returning=false) {
+  if(returning && !active){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(visitKey()));
+      if(saved && Array.isArray(saved.messages)){
+        cursor=saved.cursor; firstCursor=saved.firstCursor; visitMessages=saved.messages;
+        visitMessages.forEach(addChatMessage);
+      }
+    }catch{}
+  }
+  if (active) return;
+  active = true;
+
+  el('lobby').hidden = true;
+  document.querySelector('main').hidden = false;
+  renderMembers(roomMembers);
+  note('');
+
+  el('role').textContent = host ? 'Ведущий' : 'Зритель';
+  el('join').hidden = true;
+  el('source').hidden = !host;
+  el('invite').hidden = false;
+  el('send').disabled = false;
+
+  say(host
+    ? 'Добавь видео, затем отправь ссылку на комнату.'
+    : 'Ожидаем видео ведущего.');
+  poll();
+}
 el('join').onclick=async()=>{
   el('join').disabled=true;
   try{
@@ -129,14 +172,8 @@ el('join').onclick=async()=>{
       sessionStorage.setItem('host.'+room,host);history.replaceState(null,'','?room='+room);
     }
     const admission = await lounge('join',{nick:el('nick').value.trim(),avatar,seat:selected});
-    const initial=await api('state');cursor=initial.last; firstCursor=cursor;
     localStorage.setItem('cinema.nick',el('nick').value.trim());
-    el('lobby').hidden=true;document.querySelector('main').hidden=false;
-    renderMembers(admission.members);note('');
-    el('role').textContent=host?'Ведущий':'Зритель';el('join').hidden=true;el('source').hidden=!host;
-    el('invite').hidden=false;el('send').disabled=false;active=true;
-    say(host?'Добавь видео, затем отправь ссылку на комнату.':'Ожидаем видео ведущего.');
-    poll();
+    openHall(admission.members);
   }catch(e){note(e.message);el('join').disabled=false;}
 };
 el('source').onsubmit=async e=>{
@@ -157,3 +194,18 @@ el('chat').onsubmit=async e=>{
   try{await lounge('chat',{body});localStorage.setItem('cinema.nick',nick);el('msg').value='';}
   catch(err){note(err.message);}finally{el('send').disabled=false;}
 };
+
+el('msg').addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.isComposing||event.keyCode===229)return;
+  event.preventDefault();
+  if(!event.repeat && !el('send').disabled && el('msg').value.trim())el('chat').requestSubmit();
+});
+function setCinemaView(enabled){
+  document.body.classList.toggle('cinema-view',enabled);
+  el('view-mode').setAttribute('aria-pressed',String(enabled));
+  el('view-mode').textContent=enabled?'В зал':'Кино + чат';
+}
+el('view-mode').onclick=()=>setCinemaView(!document.body.classList.contains('cinema-view'));
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!document.fullscreenElement&&!document.querySelector('.reactions details[open]'))setCinemaView(false);
+});
