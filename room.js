@@ -2,7 +2,7 @@ const el = id => document.getElementById(id);
 const params = new URL(location.href).searchParams;
 let room = params.get('room');
 let host = room && sessionStorage.getItem('host.' + room);
-let active = false, cursor = null, snapshot, sampledAt;
+let active = false, cursor = 0, snapshot, sampledAt;
 let source = '', video, yt, hls, loaded = false, lastSent, pending = Promise.resolve();
 let ytReady;
 const say = text => { el('status').textContent = text; };
@@ -100,24 +100,16 @@ async function mount(raw,restore){
 function drawMessages(result){
   for(const m of result.messages){
     addChatMessage(m);
-    visitMessages.push(m);
     el('log').scrollTop=el('log').scrollHeight;
   }
   cursor=result.last;
-  if(result.messages.length) saveVisit();
 }
 async function poll(){
   try{
     const start=performance.now();
-    const res=await api('state'+(cursor===null?'':'?after='+cursor));
+    const res=await api('state?after='+cursor);
     const received=performance.now();
-    if (cursor === null) {
-  cursor = res.last;
-  firstCursor = cursor;
-  saveVisit();
-} else {
-  drawMessages(res);
-}
+    drawMessages(res);
     snapshot={...res.room,pos:res.room.pos+(res.room.playing?(res.now-res.room.stamp)/1000:0)};
     sampledAt=(start+received)/2;
     if(snapshot.url && source!==snapshot.url && (!host||!source)) await mount(snapshot.url,true);
@@ -128,22 +120,8 @@ async function poll(){
 }
 el('join').textContent=room?'Присоединиться к просмотру':'Создать комнату';
 el('nick').value=localStorage.getItem('cinema.nick')||'';
-let visitMessages=[];
 function visitKey(){return 'cinema.visit.'+room;}
-function saveVisit(){
-  try{sessionStorage.setItem(visitKey(),JSON.stringify({cursor,firstCursor,messages:visitMessages}));}
-  catch{ /* Storage quota: retry replay from the last saved cursor on reload. */ }
-}
-function openHall(roomMembers, returning=false) {
-  if(returning && !active){
-    try{
-      const saved=JSON.parse(sessionStorage.getItem(visitKey()));
-      if(saved && Array.isArray(saved.messages)){
-        cursor=saved.cursor; firstCursor=saved.firstCursor; visitMessages=saved.messages;
-        visitMessages.forEach(addChatMessage);
-      }
-    }catch{}
-  }
+function openHall(roomMembers) {
   if (active) return;
   active = true;
 
