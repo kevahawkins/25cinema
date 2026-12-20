@@ -100,9 +100,11 @@ async function mount(raw,restore){
 function drawMessages(result){
   for(const m of result.messages){
     addChatMessage(m);
+    visitMessages.push(m);
     el('log').scrollTop=el('log').scrollHeight;
   }
   cursor=result.last;
+  if(result.messages.length) saveVisit();
 }
 async function poll(){
   try{
@@ -112,6 +114,7 @@ async function poll(){
     if (cursor === null) {
   cursor = res.last;
   firstCursor = cursor;
+  saveVisit();
 } else {
   drawMessages(res);
 }
@@ -125,7 +128,22 @@ async function poll(){
 }
 el('join').textContent=room?'Присоединиться к просмотру':'Создать комнату';
 el('nick').value=localStorage.getItem('cinema.nick')||'';
-function openHall(roomMembers) {
+let visitMessages=[];
+function visitKey(){return 'cinema.visit.'+room;}
+function saveVisit(){
+  try{sessionStorage.setItem(visitKey(),JSON.stringify({cursor,firstCursor,messages:visitMessages}));}
+  catch{ /* Storage quota: retry replay from the last saved cursor on reload. */ }
+}
+function openHall(roomMembers, returning=false) {
+  if(returning && !active){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(visitKey()));
+      if(saved && Array.isArray(saved.messages)){
+        cursor=saved.cursor; firstCursor=saved.firstCursor; visitMessages=saved.messages;
+        visitMessages.forEach(addChatMessage);
+      }
+    }catch{}
+  }
   if (active) return;
   active = true;
 
@@ -176,3 +194,18 @@ el('chat').onsubmit=async e=>{
   try{await lounge('chat',{body});localStorage.setItem('cinema.nick',nick);el('msg').value='';}
   catch(err){note(err.message);}finally{el('send').disabled=false;}
 };
+
+el('msg').addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.isComposing||event.keyCode===229)return;
+  event.preventDefault();
+  if(!event.repeat && !el('send').disabled && el('msg').value.trim())el('chat').requestSubmit();
+});
+function setCinemaView(enabled){
+  document.body.classList.toggle('cinema-view',enabled);
+  el('view-mode').setAttribute('aria-pressed',String(enabled));
+  el('view-mode').textContent=enabled?'В зал':'Кино + чат';
+}
+el('view-mode').onclick=()=>setCinemaView(!document.body.classList.contains('cinema-view'));
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!document.fullscreenElement&&!document.querySelector('.reactions details[open]'))setCinemaView(false);
+});
