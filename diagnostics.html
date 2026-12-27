@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>25-й кадр | Диагностика связи</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6ebdf;background:radial-gradient(ellipse at top,#402322,#19151b 65%);font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:780px;padding:32px 20px 60px;margin:auto}h1{font-size:clamp(28px,5vw,43px);line-height:1.15;margin:6px 0 12px;color:#ffdfab}h2{font-size:18px;margin:0 0 5px}p{margin:8px 0;color:#cbbcb6}small{display:block;color:#b8a7a5}.kicker{color:#d5a26d;font-size:12px;letter-spacing:.15em;font-weight:700}.panel{background:#292329;border:1px solid #73504a;border-radius:16px;padding:20px;margin-top:18px}button{border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:700;cursor:pointer;background:#edbd87;color:#2a1c1c}button:disabled{opacity:.5;cursor:default}.secondary{background:#3a2f34;color:#f6ebdf;border:1px solid #73504a}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 0}.test{display:grid;grid-template-columns:1fr auto;gap:4px 12px;border-top:1px solid #4a3b40;padding:15px 0}.test:first-of-type{border-top:0}.test small{grid-column:1/-1}.badge{align-self:start;padding:4px 9px;border-radius:30px;font-size:13px;font-weight:700;background:#423b42;color:#ddd}.ok{background:#1e4638;color:#b3f3cc}.warn{background:#5b4828;color:#ffe4a0}.fail{background:#612f36;color:#ffd2d4}.run{background:#493c60;color:#e3d2ff}input,select{width:100%;margin-top:5px;border:1px solid #73504a;border-radius:8px;background:#1d181d;color:#fff;font:inherit;padding:10px}label{display:block;color:#e5d5cd;font-size:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}textarea{width:100%;min-height:160px;background:#1e181f;color:#eee;border:1px solid #73504a;border-radius:8px;padding:12px;font:13px/1.5 monospace;resize:vertical}details{margin-top:12px}summary{cursor:pointer;color:#e9c398}#summary{font-weight:600;color:#f6ebdf}#status{min-height:24px}a{color:#f4cd94}@media(max-width:500px){main{padding:24px 12px 40px}.panel{padding:15px}.fields{grid-template-columns:1fr}.test{gap:4px 8px}button{flex:1}}
+</style></head>
+<body><main><div class="kicker">🎬 &nbsp; 25-Й КАДР</div><h1>Проверка подключения</h1><p>Открой эту страницу без VPN и запусти тест. Он проверит связь с базой кинотеатра и Firebase прямо из твоего браузера. Никаких логинов и изменения данных.</p>
+<div class="panel"><div class="fields"><label>Страна / провайдер (необязательно)<input id="region" maxlength="100" placeholder="Например, Польша, мобильная сеть"></label><label>VPN<select id="vpn"><option>Выключен</option><option>Включён</option><option>Не знаю</option></select></label></div>
+<div class="buttons"><button id="start">Запустить проверку</button><button id="copy" class="secondary" disabled>Скопировать результат</button></div><p id="status" role="status" aria-live="polite">Готово к проверке.</p></div>
+<div class="panel" id="checks"><h2>Результаты</h2>
+<div class="test"><b>Supabase · вход в зал</b><span id="s_lounge" class="badge">Ожидание</span><small id="d_lounge">Проверяем тот же адрес API, что и при входе.</small></div>
+<div class="test"><b>Supabase · синхронизация и чат</b><span id="s_state" class="badge">Ожидание</span><small id="d_state">Проверяем второй адрес API кинотеатра.</small></div>
+<div class="test"><b>Firebase · Firestore</b><span id="s_fire" class="badge">Ожидание</span><small id="d_fire">Проверяем доступ к Firestore на существующем проекте комнаты.</small></div>
+<div class="test"><b>Firebase · библиотека</b><span id="s_sdk" class="badge">Ожидание</span><small id="d_sdk">Проверяем загрузку SDK с серверов Google.</small></div>
+<details><summary>Дополнительная проверка Realtime Database</summary><p>Этот сервис отличается от Firestore. Если уже создана тестовая Realtime Database, вставь её URL (без ключей и токенов) и запусти тест снова.</p><label>Адрес Realtime Database<input id="rtdb" type="url" placeholder="https://project-default-rtdb…firebasedatabase.app"></label><div class="test"><b>Firebase · RTDB REST</b><span id="s_rtdb" class="badge">Не настроено</span><small id="d_rtdb">Проверка отдельного сервиса Firebase.</small></div></details><p id="summary" aria-live="polite"></p></div>
+<div class="panel"><h2>Отчёт для Кевина</h2><p>Скопируй или сделай скриншот результата. Страница ничего не отправляет автоматически, не определяет IP или местоположение.</p><textarea id="report" readonly aria-label="Результат диагностики" placeholder="Здесь появится результат"></textarea></div>
+<details><summary>Что означает результат?</summary><p>«Доступно» означает, что браузер получил ожидаемый ответ сервиса. В Supabase намеренно отправляется некорректный JSON на оба адреса, поэтому ожидается ответ с ошибкой и никакие команды не выполняются. В Firestore запрашивается случайный несуществующий документ. Ответ 404 с ожидаемым кодом подтверждает доступность. Другие HTTP-ошибки отмечаются отдельно. Сетевой сбой может означать блокировку, DNS, ограничения браузера или временную недоступность; сам по себе он ничего не доказывает.</p><p>Firestore и SDK — предварительная проверка Firebase. Доступность Realtime Database нужно проверять отдельно, когда будет создана тестовая база.</p></details>
+</main><script>
+"use strict";
+const cfg={"url":"https://fwzfhtmmtbrsjjintvjm.supabase.co","key":"sb_publishable_o39F_8GqpicvMd1DHgGflA_wRXEKJhq"};
+const $=id=>document.getElementById(id);
+const RESULTS={}; const labels={lounge:"Supabase — вход",state:"Supabase — синхронизация",fire:"Firebase — Firestore",sdk:"Firebase — SDK",rtdb:"Firebase — Realtime Database"};
+function show(id,kind,title,detail){$("s_"+id).className="badge "+kind;$("s_"+id).textContent=title;$("d_"+id).textContent=detail;RESULTS[id]={kind,title,detail};}
+function format(ms){return Math.round(ms)+" мс";}
+async function probe(id,url,options,interpret){
+  const c=new AbortController(),start=performance.now();
+  const t=setTimeout(()=>c.abort(),12000);
+  show(id,"run","Проверяем…","Ожидаем ответ до 12 секунд.");
+  try{
+    const r=await fetch(url,{...options,signal:c.signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    let j=null;
+    if(id!=="sdk"){try{j=await r.json();}catch(e){if(c.signal.aborted)throw e;}}
+    const result=interpret(r,j);
+    show(id,result[0],result[1],"HTTP "+r.status+" · "+format(performance.now()-start)+" · "+result[2]);
+  }catch(e){show(id,"fail",c.signal.aborted?"Тайм-аут":"Нет связи",format(performance.now()-start)+" · "+(c.signal.aborted?"Нет ответа за 12 секунд.":"Браузер не смог получить ответ (сеть / DNS / CORS)."));}
+  finally{clearTimeout(t);}
+}
+function supabaseResponse(r,j){
+  if(r.status===400&&j?.code==="PGRST102")return ["ok","Доступно","Ожидаемый ответ API (тестовый запрос отклонён)."];
+  return ["warn","Есть ответ","Ответ отличается от ожидаемого"+(typeof j?.code==="string"?" ("+j.code.slice(0,40)+")":"")+". Нужна проверка."];
+}
+function firestoreResponse(r,j){
+  if(r.status===404&&j?.error?.status==="NOT_FOUND")return ["ok","Доступно","Ожидаемый ответ на несуществующий документ."];
+  return ["warn","Есть ответ","Запрос достиг сервиса"+(j?.error?.status?" ("+String(j.error.status).slice(0,40)+")":"")+". Доступ к данным не подтверждён."];
+}
+function uid(){return (globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));}
+function report(){
+  $("report").value=["25-й кадр · диагностика",new Date().toLocaleString(),"Страна / сеть: "+($("region").value.trim()||"не указано"),"VPN: "+$("vpn").value,"Браузер: "+navigator.userAgent,...Object.keys(labels).filter(k=>RESULTS[k]).map(k=>labels[k]+": "+RESULTS[k].title+" | "+RESULTS[k].detail),$("summary").textContent].join("\n");
+}
+async function run(){
+  $("start").disabled=true;$("copy").disabled=true;$("summary").textContent="";$("status").textContent="Идёт проверка…";
+  const requestId=uid();
+  const options={method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:"{"};
+  const work=[
+    probe("lounge",cfg.url+"/rest/v1/rpc/cinema_lounge",options,supabaseResponse),
+    probe("state",cfg.url+"/rest/v1/rpc/cinema_request",options,supabaseResponse),
+    probe("fire","https://firestore.googleapis.com/v1/projects/raven-room-5/databases/(default)/documents/room5Items/connectivity-test-"+requestId+"",{method:"GET"},firestoreResponse),
+    probe("sdk","https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js",{method:"GET"},r=>r.ok?["ok","Доступно","Сервер SDK отвечает."]:["warn","Есть ответ","Библиотека не загружена."])
+  ];
+  let raw=$("rtdb").value.trim();
+  if(raw){try{
+    const u=new URL(raw);
+    if(u.protocol!=="https:"||!(/^[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u.hostname))||u.username||u.password||u.search||u.hash||u.port)throw Error();
+    work.push(probe("rtdb",u.origin+"/connectivity-test-"+requestId+".json",{method:"GET"},(r,j)=>r.ok?["ok","Доступно","REST-запрос к тестовой базе выполнен."]:["warn","Есть ответ","Сервис отвечает, но чтение не подтверждено."]));
+  }catch{show("rtdb","warn","Неверный URL","Нужен HTTPS-адрес *.firebaseio.com или *.firebasedatabase.app без токенов.");}}
+  else{delete RESULTS.rtdb;$("s_rtdb").className="badge";$("s_rtdb").textContent="Не настроено";$("d_rtdb").textContent="Отдельный тест ещё не запускался.";}
+  await Promise.all(work);
+  const a=RESULTS.lounge.kind,b=RESULTS.state.kind,f=RESULTS.fire.kind,s=RESULTS.sdk.kind;
+  let conclusion;
+  if(a==="fail"&&b==="fail"&&f==="ok")conclusion="Supabase недоступен, Firestore отвечает. Это аргумент в пользу проверки Firebase Realtime Database как альтернативы.";
+  else if(a==="ok"&&b==="ok")conclusion="Оба адреса Supabase доступны. Если войти в зал всё равно не получается, причина может быть в самой операции входа или временном сбое.";
+  else if(a==="fail"&&b==="fail"&&f==="fail")conclusion="Оба сервиса недоступны. Нужна проверка сети, в том числе повтор с VPN.";
+  else conclusion="Результат неоднозначный. Пришли отчёт: по HTTP-кодам и задержкам можно уточнить причину.";
+  if(s!=="ok")conclusion+=" Загрузка Firebase SDK не подтверждена.";
+  if(RESULTS.rtdb?.kind==="ok")conclusion+=" RTDB REST также доступен (синхронизацию проверим отдельно).";
+  $("summary").textContent=conclusion;$("status").textContent="Проверка завершена.";$("start").disabled=false;$("copy").disabled=false;report();
+}
+$("start").addEventListener("click",run);
+$("region").addEventListener("input",()=>{if(!$("copy").disabled)report();});
+$("vpn").addEventListener("change",()=>{if(!$("copy").disabled)report();});
+$("copy").addEventListener("click",async()=>{report();try{await navigator.clipboard.writeText($("report").value);$("status").textContent="Отчёт скопирован.";}catch{$("report").focus();$("report").select();$("status").textContent="Выделен отчёт. Нажми Ctrl+C или скопируй выделенный текст."; }});
+if(location.protocol==="file:")$("status").textContent="Для точного теста открой опубликованную HTTPS-страницу, не локальный файл.";
+</script></body></html>
+
