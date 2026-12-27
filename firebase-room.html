@@ -281,6 +281,62 @@ body.cinema-view #screen video{object-fit:contain}
 #log .message-line .reactions { max-width: 100%; flex-wrap: wrap; }
 #log .message-line .reactions > span { justify-content: flex-start; }
 #log .message-line .reactions > span:empty { display: none; }
+
+/* Скрытие чата в полноэкранном режиме */
+#cinema-chat-hide, #cinema-chat-toolbar { display: none; }
+.cinema-heading-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+body.cinema-view main aside {
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0;
+}
+body.cinema-view main aside #log {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body.cinema-view main aside .chat-heading,
+body.cinema-view main aside #chat { flex: 0 0 auto; }
+body.cinema-view #cinema-chat-hide { display: inline-block; }
+#cinema-chat-hide, #cinema-chat-toolbar button {
+  font: 600 13px system-ui, sans-serif;
+  color: #ffd69a;
+  background: #34251d;
+  border: 1px solid #735438;
+  border-radius: 20px;
+  padding: 5px 10px;
+  margin: 0;
+  white-space: nowrap;
+}
+body.cinema-view.cinema-chat-hidden main:not([hidden]) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+body.cinema-view.cinema-chat-hidden main aside { display: none !important; }
+body.cinema-view.cinema-chat-hidden #cinema-chat-toolbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 20;
+}
+@media (max-width: 430px) {
+  #cinema-chat-hide, #cinema-chat-toolbar button, body.cinema-view #view-mode {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+}
+
 </style>
 <div class="room-wing left" aria-hidden="true"></div><div class="room-wing right" aria-hidden="true"></div><svg class="scenery" aria-hidden="true" focusable="false" viewBox="0 0 1536 1024">
 <defs>
@@ -293,7 +349,7 @@ body.cinema-view #screen video{object-fit:contain}
 </svg><header><a href="./" class="brand"><img src="./assets/wordmark.webp" alt="25-й кадр"></a><button id="video-tools-toggle" type="button" popovertarget="video-tools">Видео</button><button id="invite" hidden><span aria-hidden="true">⚭</span> Пригласить</button></header>
 <section id="lobby"><h1>Твой билет в зал</h1><label>Ник<input id="nick" maxlength="40" autocomplete="nickname"></label><label>Аватар<input type="file" id="photo" accept="image/*"></label><p id="preview"></p><h2>Выбери место</h2><div class="screenline">Экран</div><div id="seats"></div><button id="join" disabled>Занять место</button></section>
 <p id="notice" role="status"></p><main hidden><article class="auditorium"><div class="stage"><button id="resume" hidden>Включить видео на этом устройстве</button><div id="screen"><p>Здесь появится видео ведущего</p></div></div><div class="front-row" aria-hidden="true"></div></article>
-<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2 class="chat-heading">Чат <button type="button" id="view-mode" aria-pressed="false">Кино + чат</button></h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script type="module" src="./firebase-cinema.js?v=1" onerror="document.getElementById('notice').textContent='Не удалось загрузить Firebase SDK. Проверь интернет и обнови страницу.';document.getElementById('join').disabled=true"></script>
+<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2 class="chat-heading">Чат <span class="cinema-heading-actions"><button type="button" id="cinema-chat-hide" aria-label="Скрыть чат">Скрыть чат</button><button type="button" id="view-mode" aria-pressed="false">Кино + чат</button></span></h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside><div id="cinema-chat-toolbar"><button type="button" id="cinema-chat-show">Показать чат</button><button type="button" id="cinema-chat-exit">В зал</button></div></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script type="module" src="./firebase-cinema.js?v=1" onerror="document.getElementById('notice').textContent='Не удалось загрузить Firebase SDK. Проверь интернет и обнови страницу.';document.getElementById('join').disabled=true"></script>
 <script>
   const videoTools = document.getElementById('video-tools');
   const videoToggle = document.getElementById('video-tools-toggle');
@@ -320,6 +376,32 @@ body.cinema-view #screen video{object-fit:contain}
 
   updateVideoTools();
   rightPanelFits.addEventListener('change', updateVideoTools);
+
+  const hideCinemaChat = document.getElementById('cinema-chat-hide');
+  const showCinemaChat = document.getElementById('cinema-chat-show');
+  const exitCinemaChat = document.getElementById('cinema-chat-exit');
+  const chatLog = document.getElementById('log');
+  hideCinemaChat.addEventListener('click', () => {
+    if (!document.body.classList.contains('cinema-view')) return;
+    document.body.classList.add('cinema-chat-hidden');
+    showCinemaChat.focus({preventScroll:true});
+  });
+  showCinemaChat.addEventListener('click', () => {
+    document.body.classList.remove('cinema-chat-hidden');
+    requestAnimationFrame(() => { chatLog.scrollTop = chatLog.scrollHeight; });
+    hideCinemaChat.focus({preventScroll:true});
+  });
+  exitCinemaChat.addEventListener('click', () => {
+    document.body.classList.remove('cinema-chat-hidden');
+    document.getElementById('view-mode').click();
+    document.getElementById('view-mode').focus({preventScroll:true});
+  });
+  new MutationObserver(() => {
+    if (!document.body.classList.contains('cinema-view') && document.body.classList.contains('cinema-chat-hidden')) {
+      document.body.classList.remove('cinema-chat-hidden');
+    }
+  }).observe(document.body, {attributes:true, attributeFilter:['class']});
+
 </script></html>
 
 
