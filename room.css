@@ -18,3 +18,46 @@ aside summary{cursor:pointer}aside h2,#lobby h1,#lobby h2,.home h1{font-family:G
 .home{max-width:1050px;display:block;margin:auto}.home .stage{margin-top:20px}.home .primary{display:inline-block;text-decoration:none;background:#ffc043;color:#251609;padding:10px 20px;font-weight:bold;border-radius:20px}.home .screen{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(#20100875,#20100895),url('./assets/station.webp') center/cover}.home .screen div{text-align:center}.home .controls{padding:18px}.home h1{margin-top:20px}
 @media(max-width:740px){main{grid-template-columns:minmax(0,1fr)}aside{width:100%}.stage{padding:14px 4% 12px}.stage:before,.stage:after{width:4%}.front-row{aspect-ratio:9}#log{height:200px}#lobby{padding:16px}#seats button{min-height:48px}}
 .home iframe,.home video{width:100%;height:100%;border:0}.home .screen:has(iframe),.home .screen:has(video:not([hidden])){background:#090806}
+/* Копирайт кинотеатра */
+:root {
+  --copyright-height: 28px;
+}
+
+body:not(.cinema-view)::after {
+  content: 'by kevahawkins специально для кинотеатра "25-й кадр", 2026';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9;
+  box-sizing: border-box;
+  min-height: var(--copyright-height);
+  display: grid;
+  place-items: center;
+  padding: 3px 12px;
+  background: #2b190f;
+  border-top: 1px solid #795331;
+  color: #dec19a;
+  font: 12px/1.3 Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+body:not(.cinema-view):not(:has(#lobby[hidden])) {
+  padding-bottom: var(--copyright-height);
+}
+
+@media (max-width: 430px) {
+  :root { --copyright-height: 36px; }
+  body:not(.cinema-view)::after { font-size: 11px; }
+}
+
+@media (max-width: 1100px),
+       (max-height: 540px) and (max-width: 2047px) {
+  body:not(.cinema-view):has(#lobby)
+  main:not([hidden]) {
+    height: calc(100dvh - var(--head) - var(--copyright-height));
+  }
+}
+
+html:fullscreen body::after {
+  display: none;
+}
