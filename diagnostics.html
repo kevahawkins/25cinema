@@ -53,7 +53,7 @@ async function run(){
   const work=[
     probe("lounge",cfg.url+"/rest/v1/rpc/cinema_lounge",options,supabaseResponse),
     probe("state",cfg.url+"/rest/v1/rpc/cinema_request",options,supabaseResponse),
-    probe("fire","https://firestore.googleapis.com/v1/projects/raven-room-5/databases/(default)/documents/room5Items/connectivity-test-"+requestId+"?key=AIzaSyCu6KPQszury2uG98YLZbiAWpAhr0ZnBE0",{method:"GET"},firestoreResponse),
+    probe("fire","https://firestore.googleapis.com/v1/projects/raven-room-5/databases/(default)/documents/room5Items/connectivity-test-"+requestId+"",{method:"GET"},firestoreResponse),
     probe("sdk","https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js",{method:"GET"},r=>r.ok?["ok","Доступно","Сервер SDK отвечает."]:["warn","Есть ответ","Библиотека не загружена."])
   ];
   let raw=$("rtdb").value.trim();
@@ -80,3 +80,4 @@ $("vpn").addEventListener("change",()=>{if(!$("copy").disabled)report();});
 $("copy").addEventListener("click",async()=>{report();try{await navigator.clipboard.writeText($("report").value);$("status").textContent="Отчёт скопирован.";}catch{$("report").focus();$("report").select();$("status").textContent="Выделен отчёт. Нажми Ctrl+C или скопируй выделенный текст."; }});
 if(location.protocol==="file:")$("status").textContent="Для точного теста открой опубликованную HTTPS-страницу, не локальный файл.";
 </script></body></html>
+
