@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>25-й кадр · тест синхронизации</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#402322,#19151b 65%);color:#f6ebdf;font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:680px;margin:auto;padding:30px 16px}.box{border:1px solid #73504a;border-radius:16px;padding:20px;background:#292329;margin:16px 0}h1{font-size:clamp(25px,6vw,40px);margin:8px 0;color:#ffdfab;line-height:1.15}p{color:#cbbcb6}h2{font-size:18px;margin:0}button{background:#edbd87;color:#2a1c1c;padding:12px 18px;font:inherit;font-weight:700;border-radius:10px;border:0;cursor:pointer;margin:8px 8px 0 0}button:disabled{opacity:.5}#value{font-size:44px;font-weight:700;color:#edbd87;overflow-wrap:anywhere}#conn,#read{font-weight:600}.success{color:#a7e8b6}.error{color:#ffc7c7}textarea{width:100%;min-height:156px;background:#1e181f;color:#eee;border:1px solid #73504a;border-radius:8px;padding:12px;font:13px/1.5 monospace}input{width:100%;margin:8px 0;background:#1e181f;color:#eee;border:1px solid #73504a;border-radius:8px;padding:10px;font:inherit}
+</style></head>
+<body><main><small>🎬 25-Й КАДР</small><h1>Проверка синхронизации Firebase</h1><p>Открой без VPN. После соединения оставь страницу открытой: здесь появится значение, которое изменит Кевин в базе.</p>
+<div class="box"><h2>Соединение</h2><p id="conn" role="status">Подготовка…</p><p id="read" role="status">Ожидание данных…</p><button id="restart">Переподключиться</button></div>
+<div class="box"><h2>Текущее тестовое значение</h2><div id="value" aria-live="polite">—</div><p id="events">Получено изменений: 0</p></div>
+<div class="box"><h2>Результат</h2><input id="region" placeholder="Страна / провайдер (необязательно)" maxlength="100"><textarea id="log" readonly aria-label="Отчёт"></textarea><button id="copy">Скопировать отчёт</button></div>
+<p>Только чтение тестового значения. Никаких сообщений, мест, паролей и записей в базе.</p>
+</main><script type="module">
+const URL="https://cinema-firebase-f62e4-default-rtdb.europe-west1.firebasedatabase.app/";
+const $=i=>document.getElementById(i);
+const events=[];let activeCleanup=()=>{},generation=0,app,db,connected=false,readOk=false,changes=0,previous,initial=false,started,timeout;
+function log(line){events.push(new Date().toLocaleTimeString()+" · "+line);if(events.length>50)events.shift();report();}
+function report(){$('log').value=['25-й кадр · тест realtime', 'Сеть: '+($('region').value.trim()||'не указано'), 'Соединение: '+$('conn').textContent, 'Данные: '+$('read').textContent, 'Значение: '+$('value').textContent,'Обновлений после первого ответа: '+changes,...events].join('\n');}
+function state(id,txt,cls=''){$(id).textContent=txt;$(id).className=cls;report();}
+async function connect(){
+  const mine=++generation;activeCleanup();clearTimeout(timeout);connected=false;readOk=false;changes=0;initial=false;previous=undefined;events.length=0;started=performance.now();
+  $('value').textContent='—';$('events').textContent='Получено изменений: 0';state('conn','Загрузка Firebase SDK…');state('read','Ожидание данных…');
+  const elapsed=()=>Math.round(performance.now()-started)+' мс';
+  timeout=setTimeout(()=>{if(mine!==generation)return;if(!connected)state('conn','Тайм-аут: нет соединения за 20 секунд','error');if(!readOk)state('read','Тайм-аут: нет данных за 20 секунд','error');log('20 секунд: соединение '+(connected?'есть':'нет')+', данные '+(readOk?'есть':'нет'));},20000);
+  try{
+    const [A,D]=await Promise.all([import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js')]);
+    if(mine!==generation)return;
+    log('SDK загружен за '+elapsed());
+    if(!app){app=A.initializeApp({databaseURL:URL,projectId:'cinema-firebase-f62e4'});db=D.getDatabase(app);}
+    else D.goOnline(db);
+    const stop1=D.onValue(D.ref(db,'.info/connected'),s=>{
+      if(mine!==generation)return;const next=s.val()===true;connected=next;
+      state('conn',next?'Подключено к серверу':'Ожидание соединения…',next?'success':'');
+      if(next) log('Realtime соединение установлено за '+elapsed());
+      if(next&&readOk)clearTimeout(timeout);
+    },e=>{if(mine===generation){state('conn','Ошибка соединения','error');log(e.code||e.message);}});
+    const stop2=D.onValue(D.ref(db,'connectivity-test-live'),s=>{
+      if(mine!==generation)return;
+      readOk=true;const raw=s.val(),value=raw===null?'(пусто)':typeof raw==='object'?'[неожиданный тип]':String(raw).slice(0,100);
+      $('value').textContent=value;
+      if(!initial){initial=true;log('Первый ответ получен за '+elapsed()+': '+value);}
+      else if(value!==previous){changes++;log('Получено обновление: '+value);}
+      previous=value;$('events').textContent='Получено изменений после первого ответа: '+changes;
+      state('read','Данные получены. Ожидаем обновление.','success');
+      if(connected)clearTimeout(timeout);
+    },e=>{if(mine===generation){state('read','Ошибка чтения: '+(e.code||e.message),'error');log('Чтение не разрешено');}});
+    activeCleanup=()=>{stop1();stop2();D.goOffline(db);};
+  }catch(e){if(mine===generation){clearTimeout(timeout);state('conn','Не удалось загрузить SDK или открыть соединение','error');log(e.code||e.message);}}
+}
+$('restart').addEventListener('click',connect);$('region').addEventListener('input',report);
+$('copy').addEventListener('click',async()=>{report();try{await navigator.clipboard.writeText($('log').value);$('copy').textContent='Скопировано';}catch{$('log').focus();$('log').select();}});
+connect();
+</script></body></html>
