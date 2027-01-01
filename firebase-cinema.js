@@ -169,6 +169,8 @@ sessionStorage.setItem('cinema.ticket',ticket);
 let avatar = (localStorage.getItem('cinema.avatar') || '').startsWith('data:image/jpeg;base64,') ? localStorage.getItem('cinema.avatar') : '';
 el('attendance').open = !matchMedia('(max-width:740px)').matches;
 let selected = 0, firstCursor = 0, members = [];
+const BASE_SEATS=20, SEATS_PER_ROW=5, MAX_SEATS=100;
+let seatCapacity=BASE_SEATS;
 
 function portrait(value){
   if (value?.startsWith('data:image/jpeg;base64,')){
@@ -188,18 +190,34 @@ el('photo').onchange=async()=>{
     avatar=canvas.toDataURL('image/jpeg',0.76);localStorage.setItem('cinema.avatar',avatar);showAvatar();
   }catch{note('Не удалось прочитать картинку. Выбери JPG или PNG.');}
 };
+// Preserve the highest occupied or selected row, even after an earlier seat is released.
+function expandedCapacity(previous, occupied, selection=0){
+  const highest=Math.max(BASE_SEATS,selection,...occupied);
+  let capacity=Math.min(MAX_SEATS,Math.max(previous,Math.ceil(highest/SEATS_PER_ROW)*SEATS_PER_ROW));
+  if(capacity<MAX_SEATS && occupied.size===capacity)capacity+=SEATS_PER_ROW;
+  return capacity;
+}
 function drawSeats(){
-  el('seats').replaceChildren();
-  for(let n=1;n<=20;n++){
-    const guest=members.find(g=>g.seat===n),btn=document.createElement('button'),label=document.createElement('small');
+  const grid=el('seats'),top=grid.scrollTop;
+  const occupied=new Map(members.map(g=>[g.seat,g]));
+  seatCapacity=expandedCapacity(seatCapacity,new Set(occupied.keys()),selected);
+  grid.replaceChildren();
+  for(let n=1;n<=seatCapacity;n++){
+    const guest=occupied.get(n),btn=document.createElement('button'),label=document.createElement('small');
     btn.textContent=String(n);label.textContent=guest?.nick||'Свободно';btn.append(label);
     btn.disabled=Boolean(guest&&!guest.mine);btn.setAttribute('aria-pressed',String(n===selected));
-    btn.onclick=()=>{selected=n;drawSeats();};el('seats').append(btn);
+    btn.onclick=()=>{selected=n;drawSeats();};grid.append(btn);
+  }
+  grid.scrollTop=top;
+  const hint=el('seat-info');
+  if(hint){
+    const free=seatCapacity-occupied.size;
+    hint.textContent=free===0?'Все места заняты.':`Свободно: ${free} из ${seatCapacity}.`;
   }
 }
 function renderMembers(next){
   const changed=JSON.stringify(next)!==JSON.stringify(members);members=next;
-  if(!active){
+  if(!active&&changed){
     if(members.some(g=>g.seat===selected&&!g.mine))selected=0;
     if(!selected)selected=members.find(g=>g.mine)?.seat||0;
     drawSeats();
@@ -291,7 +309,7 @@ const now=()=>Date.now()+clockOffset;
 const rref=(path="")=>ref(db,"cinemaRooms/"+room+(path?"/"+path:""));
 const bounded=(p,ms=12000)=>{let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Нет ответа от Firebase. Проверь связь и попробуй снова.")),ms)})]).finally(()=>clearTimeout(timer));};
 const validRoom=id=>typeof id==="string"&&/^[a-f0-9]{32}$/.test(id);
-const validSeat=n=>Number.isInteger(Number(n))&&Number(n)>=1&&Number(n)<=20;
+const validSeat=n=>Number.isInteger(Number(n))&&Number(n)>=1&&Number(n)<=MAX_SEATS;
 function readableError(e){const code=String(e?.code||"").toLowerCase();if(code.includes("operation-not-allowed"))return "В Firebase отключён анонимный вход.";if(code.includes("permission_denied")||code.includes("permission-denied")||String(e?.message).includes("PERMISSION_DENIED"))return "Операция запрещена правилами базы или место уже занято. Обнови зал.";if(code.includes("network-request-failed"))return "Не удалось подключиться к Firebase Auth.";return e?.message||"Ошибка связи с Firebase.";}
 function requireOnline(){if(!uid||!connected)throw Error("Нет связи с Firebase. Дождись восстановления подключения.");}
 function waitConnected(){if(connected)return Promise.resolve();let stop=()=>{},timer;return new Promise((resolve,reject)=>{stop=onValue(ref(db,".info/connected"),s=>{if(s.val()===true){connected=true;resolve();}});timer=setTimeout(()=>reject(Error("Нет соединения с Firebase Realtime Database.")),12000);}).finally(()=>{clearTimeout(timer);stop();});}
@@ -412,8 +430,9 @@ function subscribeHall(){
   },roomError);
   onChildAdded(query(rref("messages"),limitToLast(300)),s=>{
     if(messageSeen.has(s.key))return;messageSeen.add(s.key);const m=s.val();if(!m)return;
+    const log=el("log"),follow=log.scrollHeight-log.scrollTop-log.clientHeight<48;
     addChatMessage({id:s.key,uid:m.uid,nick:m.nick,avatar:profiles[m.uid]?.avatar||"",body:m.body});
-    el("log").scrollTop=el("log").scrollHeight;renderReactions(aggregateReactions());
+    if(follow)log.scrollTop=log.scrollHeight;renderReactions(aggregateReactions());
   },roomError);
   onValue(rref("reactions"),s=>{roomReactionData=s.val()||{};renderReactions(aggregateReactions());},roomError);
 }
@@ -435,3 +454,4 @@ async function boot(){
 }
 
 boot();
+setInterval(()=>{if(!active&&roomStarted)showMembers();},5000);

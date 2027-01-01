@@ -260,7 +260,7 @@ main aside #send {
   
 .chat-heading{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #view-mode{font:600 13px system-ui;color:#ffd69a;background:#34251d;border:1px solid #735438;border-radius:20px;padding:5px 10px}
-body.cinema-view main:not([hidden]){position:fixed;inset:0;z-index:10;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(250px,24vw,380px);gap:0;height:100dvh;width:100vw;background:#000}
+body.cinema-view main:not([hidden]){position:fixed;inset:0;z-index:10;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(250px,24vw,380px);gap:0;height:100dvh;width:100vw;max-width:none;padding:0;background:#000}
 body.cinema-view main .auditorium,body.cinema-view main .auditorium .stage{position:relative;inset:auto;width:100%;height:100%;padding:0;margin:0;background:#000}
 body.cinema-view main .auditorium::before,body.cinema-view :is(#attendance,.treats,#leave,header,#video-tools){display:none!important}
 body.cinema-view main aside{position:static;width:auto;height:auto;min-height:0;padding:12px;background:#221814}
@@ -282,19 +282,31 @@ body.cinema-view #screen video{object-fit:contain}
 #log .message-line .reactions > span { justify-content: flex-start; }
 #log .message-line .reactions > span:empty { display: none; }
 
+/* Расширяемый зал: дополнительные ряды прокручиваются внутри списка. */
+#seats {
+  max-height: min(54dvh, 420px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #795331 transparent;
+  align-content: start;
+  padding: 2px;
+}
+#seat-info { font: 14px/1.35 Georgia, serif; color: #dec19a; margin: 8px 0 0; }
+
 /* Скрытие чата в полноэкранном режиме */
 #cinema-chat-hide, #cinema-chat-toolbar { display: none; }
 .cinema-heading-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 body.cinema-view main aside {
-  align-self: stretch;
+  align-self: center;
   min-width: 0;
   min-height: 0;
-  height: 100%;
+  height: 50dvh;
   max-height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 10px;
+  margin: 0 8px;
 }
 body.cinema-view main aside #log {
   flex: 1 1 0;
@@ -330,6 +342,18 @@ body.cinema-view.cinema-chat-hidden #cinema-chat-toolbar {
   right: max(8px, env(safe-area-inset-right));
   z-index: 20;
 }
+@media (max-width:1100px) and (min-height:481px), (max-width:650px) {
+  body.cinema-view main:not([hidden]) {
+    grid-template-rows: minmax(0,min(56.25vw,50dvh)) minmax(0,1fr);
+  }
+  body.cinema-view main aside { align-self: start; width: auto; margin: 0 8px; }
+  body.cinema-view.cinema-chat-hidden main:not([hidden]) { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+}
+@media (max-height:480px) {
+  body.cinema-view main aside { padding: 5px 8px; }
+  body.cinema-view main aside .chat-heading { margin: 0 0 2px; }
+  body.cinema-view main aside #log { margin: 2px 0; }
+}
 @media (max-width: 430px) {
   #cinema-chat-hide, #cinema-chat-toolbar button, body.cinema-view #view-mode {
     font-size: 12px;
@@ -347,9 +371,9 @@ body.cinema-view.cinema-chat-hidden #cinema-chat-toolbar {
 <g clip-path="url(#chair-left)"><image href="./assets/hall.webp" width="1536" height="1024" transform="matrix(-1 .88 0 1 0 0)"/></g>
 <g clip-path="url(#chair-right)"><image href="./assets/hall.webp" width="1536" height="1024" transform="matrix(-1 -.88 0 1 3072 1351.68)"/></g>
 </svg><header><a href="./" class="brand"><img src="./assets/wordmark.webp" alt="25-й кадр"></a><button id="video-tools-toggle" type="button" popovertarget="video-tools">Видео</button><button id="invite" hidden><span aria-hidden="true">⚭</span> Пригласить</button></header>
-<section id="lobby"><h1>Твой билет в зал</h1><label>Ник<input id="nick" maxlength="40" autocomplete="nickname"></label><label>Аватар<input type="file" id="photo" accept="image/*"></label><p id="preview"></p><h2>Выбери место</h2><div class="screenline">Экран</div><div id="seats"></div><button id="join" disabled>Занять место</button></section>
+<section id="lobby"><h1>Твой билет в зал</h1><label>Ник<input id="nick" maxlength="40" autocomplete="nickname"></label><label>Аватар<input type="file" id="photo" accept="image/*"></label><p id="preview"></p><h2>Выбери место</h2><div class="screenline">Экран</div><div id="seats"></div><p id="seat-info" aria-live="polite"></p><button id="join" disabled>Занять место</button></section>
 <p id="notice" role="status"></p><main hidden><article class="auditorium"><div class="stage"><button id="resume" hidden>Включить видео на этом устройстве</button><div id="screen"><p>Здесь появится видео ведущего</p></div></div><div class="front-row" aria-hidden="true"></div></article>
-<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2 class="chat-heading">Чат <span class="cinema-heading-actions"><button type="button" id="cinema-chat-hide" aria-label="Скрыть чат">Скрыть чат</button><button type="button" id="view-mode" aria-pressed="false">Кино + чат</button></span></h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside><div id="cinema-chat-toolbar"><button type="button" id="cinema-chat-show">Показать чат</button><button type="button" id="cinema-chat-exit">В зал</button></div></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script type="module" src="./firebase-cinema.js?v=1" onerror="document.getElementById('notice').textContent='Не удалось загрузить Firebase SDK. Проверь интернет и обнови страницу.';document.getElementById('join').disabled=true"></script>
+<aside><details id="attendance" open><summary id="count">В зале</summary><ul id="guests"></ul></details><h2 class="chat-heading">Чат <span class="cinema-heading-actions"><button type="button" id="cinema-chat-hide" aria-label="Скрыть чат">Скрыть чат</button><button type="button" id="view-mode" aria-pressed="false">Кино + чат</button></span></h2><details class="treats"><summary>Передать</summary><label>Кому передать<select id="target"></select></label><div id="gifts"><button data-item="cola">🥤 Кола</button><button data-item="popcorn">🍿 Попкорн</button><button data-item="glasses">🕶️ 3D-очки</button></div></details><div id="log" role="log" aria-live="polite"></div><form id="chat"><textarea aria-label="Сообщение" placeholder="Сообщение…" id="msg" rows="1" maxlength="1000" required></textarea><button disabled id="send" aria-label="Отправить сообщение">➤</button></form><button id="leave">Покинуть зал</button></aside><div id="cinema-chat-toolbar"><button type="button" id="cinema-chat-show">Показать чат</button><button type="button" id="cinema-chat-exit">В зал</button></div></main><div class="controls booth" id="video-tools" popover="auto"><span id="role"></span><p id="status" role="status"></p><form id="source" hidden><label>Источник видео<input id="url" type="url" placeholder="YouTube, .mp4 или .m3u8" required></label><button>Открыть видео</button></form></div><script type="module" src="./firebase-cinema.js?v=2" onerror="document.getElementById('notice').textContent='Не удалось загрузить Firebase SDK. Проверь интернет и обнови страницу.';document.getElementById('join').disabled=true"></script>
 <script>
   const videoTools = document.getElementById('video-tools');
   const videoToggle = document.getElementById('video-tools-toggle');
